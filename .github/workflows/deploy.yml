@@ -38,6 +38,9 @@ jobs:
           VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY || vars.VITE_EMAILJS_PUBLIC_KEY }}
 
       - name: Deploy gh-pages branch
-        run: npx gh-pages -d dist -r "https://x-access-token:${GITHUB_TOKEN}@github.com/EGichuhi/safibase01.git"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npx gh-pages -d dist -r "https://x-access-token:${GITHUB_TOKEN}@github.com/EGichuhi/safibase01.git"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
