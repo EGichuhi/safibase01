@@ -1054,8 +1054,6 @@ function ContactPage() {
       service: form.service,
       budget: form.budget,
       description: form.message.trim(),
-      to_email: 'eunice.gwanja@gmail.com',
-      recipient_email: 'eunice.gwanja@gmail.com',
       submitted_at: new Date().toISOString()
     };
 
