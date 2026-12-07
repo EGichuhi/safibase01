@@ -76,10 +76,17 @@ const GS = `
   .work-hero-grid{grid-template-columns:1fr .8fr;}
   .work-feature-card{grid-template-columns:1.2fr 1fr;}
   .work-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .featured-work-card{display:grid;grid-template-columns:1.2fr 1fr;}
+  .featured-work-supporting{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px;}
+  .platform-section{display:grid;grid-template-columns: .9fr 1.1fr;gap:56px;align-items:center;}
+  .platform-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
   @media (max-width: 900px){
     .nav-links{gap:18px!important;}
     .hero-grid,.work-hero-grid{grid-template-columns:1fr;}
     .work-feature-card{grid-template-columns:1fr!important;}
+    .featured-work-card,.platform-section{grid-template-columns:1fr;}
+    .featured-work-image{min-height:320px!important;}
+    .platform-points{grid-template-columns:repeat(3,minmax(0,1fr));}
     .hero-showcase{min-height:390px!important;}
     .work-card-grid{grid-template-columns:1fr 1fr;}
   }
@@ -125,6 +132,8 @@ const GS = `
     .service-grid,.audience-grid,.process-grid,.project-grid,.work-card-grid{grid-template-columns:1fr!important;}
     .intro-grid{grid-template-columns:1fr!important;}
     .footer-grid{grid-template-columns:1fr 1fr!important;}
+    .featured-work-supporting{grid-template-columns:1fr;}
+    .platform-points{grid-template-columns:1fr;}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
@@ -370,17 +379,24 @@ function HomePage({ setPage }) {
   }, []);
 
   const services = [
-    { icon:<Globe size={20}/>, title:'Make your first impression count.', label:'Business Websites', desc:'Professional websites, landing pages and redesigns that communicate your value and make the next step easy.', items:['Website design and development','Landing pages and redesigns','Mobile-responsive experiences','Contact and inquiry forms'], color:C.cognac },
-    { icon:<Zap size={20}/>, title:'Spend less time on repetitive work.', label:'Business Automation', desc:'Practical workflows that reduce manual tasks, organize inquiries and keep everyday activities moving.', items:['Customer inquiry workflows','Booking and appointment processes','Automated notifications','Form and database integrations'], color:C.teal },
-    { icon:<Layers size={20}/>, title:'Bring your business information together.', label:'Digital Business Systems', desc:'Simple CRM solutions, dashboards and customer tracking systems tailored to everyday operations.', items:['Customer and lead tracking','Business dashboards','Inventory and data organization','Custom reporting systems'], color:'#7c5fe8' },
+    { icon:<Globe size={20}/>, title:'Make your first impression count.', label:'Business Websites', desc:'A useful website makes it easy to understand what you do and what to do next. We shape the structure, content and responsive design around your customers and business goals.', image:'service-web-design.svg', imageAlt:'Custom illustration of a responsive business website displayed on desktop and mobile', items:['Website design and development','Landing pages and redesigns','Mobile-responsive experiences','Contact and inquiry forms'], color:C.cognac },
+    { icon:<Zap size={20}/>, title:'Spend less time on repetitive work.', label:'Business Automation', desc:'Connect the steps that slow your day down. Practical workflows can help organize incoming inquiries, appointments and routine follow-ups without adding another complicated tool.', image:'service-automation.svg', imageAlt:'Custom illustration of an inquiry moving through an automated business workflow', items:['Customer inquiry workflows','Booking and appointment processes','Automated notifications','Form and database integrations'], color:C.teal },
+    { icon:<Layers size={20}/>, title:'Bring your business information together.', label:'Digital Business Systems', desc:'Keep customer details, activity and useful business information easier to find. We design lightweight systems and dashboards around the way your team already works.', image:'service-business-systems.svg', imageAlt:'Custom illustration of a business dashboard with customer records and analytics', items:['Customer and lead tracking','Business dashboards','Inventory and data organization','Custom reporting systems'], color:C.cognac },
   ];
 
   const process = [
-    { n:'01', title:'Discover', desc:'Tell us about your business, your goals and what you need help with.' },
-    { n:'02', title:'Plan',     desc:'We define the project scope, recommended approach, deliverables and timeline.' },
-    { n:'03', title:'Build',    desc:'We design, develop and refine your solution with your feedback along the way.' },
-    { n:'04', title:'Launch',   desc:'We prepare the project for launch and provide the agreed handover and support.' },
+    { n:'01', title:'Discover', desc:'We start with your business, audience and the friction you want to remove. That gives the project a clear purpose before design or development begins.' },
+    { n:'02', title:'Plan',     desc:'Together we agree on the scope, priorities, deliverables and a realistic timeline, then choose an approach that fits your needs.' },
+    { n:'03', title:'Build',    desc:'We design, develop and refine the solution in practical steps, sharing progress and gathering your feedback along the way.' },
+    { n:'04', title:'Launch',   desc:'Before handoff, we check the experience, prepare the agreed documentation and make sure you know how to use what we built.' },
   ];
+
+  const featuredProjects = [
+    {title:'Kaloga Drywall Website',category:'Website · Published project',desc:'A practical business website that brings services and project examples into one clear experience, with a direct route for prospective customers to get in touch.',tech:['HTML','CSS','JavaScript','Responsive design'],image:'kaloga.png',link:'http://www.kalogadrywall.com'},
+    {title:'Coaching & Socials Website',category:'Website · Personal project',desc:'An editorial-style digital presence for coaching, social content and professional services, designed to make the offer and next steps easier to explore.',tech:['React','Content design','Responsive UI'],image:'kariukisocial.png',link:'http://www.jackiekariuki.ca'},
+    {title:'SafiBase Digital Portfolio',category:'Concept · Product website',desc:'A portfolio concept for presenting services, capabilities and project work in a consistent brand experience.',tech:['React','Vite','Responsive design'],image:'portme.png',link:'#'}
+  ];
+  const [featuredProject, ...supportingProjects] = featuredProjects;
 
   return (
     <div>
@@ -522,7 +538,7 @@ function HomePage({ setPage }) {
     <div className="service-grid" style={{display:'grid', gap:26}}>
       {services.map((s, i) => (
         <div key={i} className="card-hover" style={{
-          padding:'42px 28px', 
+          padding:0,
           borderRadius:24, 
           background:C.bgCard, 
           border:`1px solid ${C.border}`, 
@@ -530,12 +546,14 @@ function HomePage({ setPage }) {
           position:'relative',
           overflow:'hidden'
         }}>
-          <div style={{position:'absolute', top:-50, right:-50, width:160, height:160, borderRadius:'50%', background:`radial-gradient(circle, ${s.color}12 0%, transparent 65%)`}}/>
-          
-          <div style={{position:'relative', zIndex:1}}>
-            <div style={{width:62, height:62, borderRadius:16, background:`${s.color}12`, border:`2px solid ${s.color}25`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:30, marginBottom:26, color:s.color}}>
+          <div style={{height:220,position:'relative',overflow:'hidden',background:C.bgAlt}}>
+            <img src={s.image} alt={s.imageAlt} loading="lazy" decoding="async" style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+            <div style={{position:'absolute',left:18,bottom:18,width:46,height:46,borderRadius:14,background:'rgba(252,251,248,.94)',boxShadow:C.shadowMd,display:'flex',alignItems:'center',justifyContent:'center',color:s.color}}>
               {s.icon}
             </div>
+          </div>
+
+          <div style={{position:'relative', zIndex:1,padding:'30px 28px 34px'}}>
             <p style={{color:s.color,fontSize:10,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:9,fontFamily:"'DM Sans',sans-serif"}}>{s.label}</p>
             <h3 style={{fontFamily:"'Playfair Display',serif", color:C.textDark, fontSize:21.5, marginBottom:12}}>{s.title}</h3>
             <p style={{color:C.textDim, fontSize:14.5, lineHeight:1.78}}>{s.desc}</p>
@@ -548,6 +566,39 @@ function HomePage({ setPage }) {
           </div>
         </div>
       ))}
+    </div>
+  </div>
+</section>
+
+{/* ── RIGHT-SIZED TECHNOLOGY ── */}
+<section style={{padding:'96px 0',background:C.bgAlt,position:'relative',overflow:'hidden'}}>
+  <GridTexture/>
+  <div className="section-inner platform-section" style={{maxWidth:1250,margin:'0 auto',position:'relative',zIndex:1}}>
+    <div style={{position:'relative',minHeight:390,borderRadius:24,overflow:'hidden',boxShadow:C.shadowLg}}>
+      <img src="webdev.jpg" alt="Laptop and desktop computer at a plant-filled workspace" loading="lazy" decoding="async" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',objectPosition:'center 45%'}}/>
+      <div style={{position:'absolute',inset:0,background:'linear-gradient(180deg,rgba(41,39,34,0) 30%,rgba(41,39,34,.76) 100%)'}}/>
+      <div style={{position:'absolute',left:24,right:24,bottom:24,color:'#fff'}}>
+        <p style={{font:'600 10px "DM Sans",sans-serif',letterSpacing:'.16em',textTransform:'uppercase',color:'#d2ded3',marginBottom:8}}>Built for the way you work</p>
+        <p style={{font:"600 clamp(22px,3vw,30px) 'Playfair Display',serif",lineHeight:1.2,maxWidth:420}}>The right technology is the one that makes your work simpler.</p>
+      </div>
+    </div>
+    <div>
+      <span style={{display:'inline-block',padding:'6px 16px',borderRadius:20,background:C.cognacSoft,border:`1px solid ${C.cognac}30`,color:C.cognac,fontSize:10,letterSpacing:'.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:700,marginBottom:16}}>A Practical Foundation</span>
+      <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(30px,4vw,46px)',lineHeight:1.12,color:C.textDark,marginBottom:18}}>No unnecessary complexity. Just the tools your business needs.</h2>
+      <p style={{fontFamily:"'DM Sans',sans-serif",fontSize:15.5,lineHeight:1.8,color:C.textDim,marginBottom:28}}>Every business works differently. We recommend an approach based on your goals, budget and day-to-day operations, with a focus on solutions that are useful now and manageable later.</p>
+      <div className="platform-points">
+        {[
+          ['Start with the need','Choose features and integrations that solve a real problem.'],
+          ['Connect your workflow','Make websites, forms and business tools work together.'],
+          ['Keep it maintainable','Build with clear handoff and room to adapt over time.'],
+        ].map(([title,desc],i)=>(
+          <div key={title} style={{padding:'18px 16px',borderRadius:15,background:C.bgCard,border:`1px solid ${C.border}`}}>
+            <span style={{display:'block',color:C.teal,font:'700 10px "DM Sans",sans-serif',letterSpacing:'.1em',marginBottom:10}}>0{i+1}</span>
+            <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:16,color:C.textDark,marginBottom:7}}>{title}</h3>
+            <p style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,lineHeight:1.65,color:C.textDim}}>{desc}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
@@ -654,21 +705,33 @@ function HomePage({ setPage }) {
       <div>
         <span style={{display:'inline-block',padding:'6px 20px',borderRadius:20,background:C.cognacSoft,border:`1px solid ${C.cognac}30`,color:C.cognac,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>Selected Work</span>
         <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(32px,5vw,48px)',color:C.textDark}}>Featured projects</h2>
+        <p style={{fontFamily:"'DM Sans',sans-serif",fontSize:15,lineHeight:1.75,color:C.textDim,maxWidth:610,marginTop:12}}>A closer look at selected websites and digital work—each presented with its project context, scope and the tools used to bring it together.</p>
       </div>
       <button className="ghost-btn" onClick={()=>setPage('work')} style={{padding:'12px 20px',borderRadius:10}}>View all work <ArrowRight size={14}/></button>
     </div>
-    <div className="project-grid" style={{display:'grid',gap:22}}>
-      {[
-        {title:'Coaching & Socials Website',category:'Website · Personal project',desc:'A clear, editorial-style website for presenting coaching offers, social content and professional services.',tech:['React','Content Design','Responsive UI'],image:'kariukisocial.png',link:'http://www.jackiekariuki.ca'},
-        {title:'Kaloga Drywall Website',category:'Website · Live project',desc:'A practical business website designed to explain services and give prospective customers a direct route to inquiry.',tech:['HTML','CSS','JavaScript'],image:'kaloga.png',link:'http://www.kalogadrywall.com'},
-        {title:'SafiBase Digital Portfolio',category:'Concept · Product website',desc:'A professional portfolio system for presenting services, capabilities and project work in a consistent brand experience.',tech:['React','Vite','Responsive Design'],image:'webdev.jpg',link:'#'}
-      ].map((project)=>(
+    <article className="card-hover featured-work-card" style={{borderRadius:22,overflow:'hidden',background:C.bgCard,border:`1px solid ${C.border}`,boxShadow:C.shadow}}>
+      <div className="featured-work-image" style={{position:'relative',minHeight:410,overflow:'hidden',background:C.bgAlt}}>
+        <img src={featuredProject.image} alt={`${featuredProject.title} website preview`} loading="lazy" decoding="async" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
+        <span style={{position:'absolute',left:18,top:18,padding:'7px 11px',borderRadius:999,background:'rgba(41,39,34,.86)',color:'#f8f6f0',font:'600 10px "DM Sans",sans-serif',letterSpacing:'.06em',textTransform:'uppercase'}}>Published website</span>
+      </div>
+      <div style={{padding:'clamp(26px,4vw,48px)',display:'flex',flexDirection:'column',justifyContent:'center'}}>
+        <p style={{color:C.teal,fontSize:10,fontWeight:700,letterSpacing:'0.1em',textTransform:'uppercase',marginBottom:10,fontFamily:"'DM Sans',sans-serif"}}>{featuredProject.category}</p>
+        <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:'clamp(27px,3.2vw,40px)',lineHeight:1.14,marginBottom:14}}>{featuredProject.title}</h3>
+        <p style={{color:C.textDim,fontSize:14.5,lineHeight:1.8,marginBottom:20}}>{featuredProject.desc}</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:24}}>{featuredProject.tech.map(t=><span key={t} style={{padding:'6px 10px',borderRadius:8,background:C.tealSoft,color:C.teal,fontSize:11,fontWeight:600}}>{t}</span>)}</div>
+        <a href={featuredProject.link} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:7,color:C.teal,fontSize:13,fontWeight:700,textDecoration:'none'}}>Explore the live project <ExternalLink size={14}/></a>
+      </div>
+    </article>
+    <div className="featured-work-supporting">
+      {supportingProjects.map((project)=>(
         <article key={project.title} className="card-hover" style={{borderRadius:20,overflow:'hidden',background:C.bgCard,border:`1px solid ${C.border}`,boxShadow:C.shadow}}>
-          <div style={{aspectRatio:'16/10',overflow:'hidden',background:C.bgAlt}}><img src={project.image} alt={`${project.title} project preview`} style={{width:'100%',height:'100%',objectFit:'cover'}}/></div>
+          <div style={{aspectRatio:'16/9',overflow:'hidden',background:C.bgAlt}}>
+            <img src={project.image} alt={`${project.title} project preview`} loading="lazy" decoding="async" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
+          </div>
           <div style={{padding:'24px'}}>
             <p style={{color:C.teal,fontSize:10,fontWeight:700,letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif"}}>{project.category}</p>
-            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:20,marginBottom:10}}>{project.title}</h3>
-            <p style={{color:C.textDim,fontSize:14,lineHeight:1.7,marginBottom:16}}>{project.desc}</p>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:21,marginBottom:10}}>{project.title}</h3>
+            <p style={{color:C.textDim,fontSize:14,lineHeight:1.75,marginBottom:16}}>{project.desc}</p>
             <div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:18}}>{project.tech.map(t=><span key={t} style={{padding:'4px 9px',borderRadius:12,background:C.tealSoft,color:C.teal,fontSize:10,fontWeight:600}}>{t}</span>)}</div>
             {project.link !== '#' ? <a href={project.link} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:6,color:C.teal,fontSize:13,fontWeight:600,textDecoration:'none'}}>View project <ExternalLink size={13}/></a> : <span style={{color:C.textDim,fontSize:13}}>Concept demonstration</span>}
           </div>
