@@ -13,8 +13,6 @@ type HomePageProps = {
   setPage: (page: string) => void;
 };
 
-const clientPlaceholders = ['Northline Studio', 'Fieldwork Co.', 'Goodkind', 'Koru House', 'Forma Works'];
-
 const services = [
   {
     number: '01',
@@ -52,18 +50,18 @@ const projects = [
   {
     name: 'Kaloga Drywall',
     type: 'Business website · Published',
-    image: '/kaloga.png',
+    image: '/kaloga.webp',
     alt: 'Kaloga Drywall website homepage design',
     description:
       'A clear digital home for a local trade business—bringing services, project imagery and a direct quote request into one easy-to-navigate experience.',
-    href: 'https://www.kalogadrywall.com',
+    href: 'https://egichuhi.github.io/kaloga-drywall/',
     label: 'Visit live site',
     className: 'studio-project-feature',
   },
   {
     name: 'Kariuki Socials',
     type: 'Personal brand · Website',
-    image: '/kariukisocial.png',
+    image: '/kariukisocial.webp',
     alt: 'Kariuki Socials website homepage design',
     description:
       'An editorial-led web presence for coaching, community work and professional services.',
@@ -134,7 +132,7 @@ function HomePage({ setPage }: HomePageProps) {
           <div className="studio-hero-art studio-hero-reveal studio-hero-reveal-four">
             <img
               className="studio-hero-main-image"
-              src="/kariukisocial.png"
+              src="/kariukisocial.webp"
               alt="Website design project for Kariuki Socials"
               fetchPriority="high"
             />
@@ -143,7 +141,7 @@ function HomePage({ setPage }: HomePageProps) {
               <span>01 — 03</span>
             </div>
             <div className="studio-hero-float">
-              <img src="/kaloga.png" alt="" />
+              <img src="/kaloga.webp" alt="" />
               <div><span>Made to work beautifully.</span><small>Design · Development · Systems</small></div>
               <ArrowUpRight size={18} />
             </div>
@@ -171,26 +169,6 @@ function HomePage({ setPage }: HomePageProps) {
             <button className="studio-text-link" onClick={() => setPage('about')}>
               A little about SafiBase <ArrowUpRight size={16} />
             </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="studio-client-strip" aria-label="Editable client placeholders">
-        <div className="studio-shell">
-          <div className="studio-client-heading studio-reveal studio-reveal-up">
-            <p className="studio-kicker">Good company makes good work</p>
-            <span>Sample names — replace with approved client logos</span>
-          </div>
-          <div className="studio-client-logos">
-            {clientPlaceholders.map((name, index) => (
-              <span
-                className={`studio-client-name studio-client-${index + 1} studio-reveal studio-reveal-up`}
-                style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
-                key={name}
-              >
-                {name}
-              </span>
-            ))}
           </div>
         </div>
       </section>

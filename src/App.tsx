@@ -1,12 +1,16 @@
 import React, { useEffect, useState, useRef } from 'react';
 import emailjs from 'emailjs-com';
 import {
-  Github, Linkedin, Mail, ExternalLink, ChevronDown, X, ArrowRight,
+  Github, Linkedin, Mail, ExternalLink, X, ArrowRight,
   Briefcase, Code2, Send, MapPin, Calendar,
-  Plus, CheckCircle, Layers,
+  CheckCircle, Layers,
   ChevronRight, Zap, BarChart2, Globe, Menu
 } from 'lucide-react';
 import HomePage from './HomePage';
+
+type PageProps = {
+  setPage: (page: string) => void;
+};
 
 // ─── WARM EDITORIAL PALETTE ───────────────────────────────────────────────────
 // Base: warm cream. Accents: muted sage and cognac.
@@ -137,6 +141,19 @@ const GS = `
     .featured-work-supporting{grid-template-columns:1fr;}
     .platform-points{grid-template-columns:1fr;}
   }
+  @media (max-width: 900px){
+    .about-hero-grid,.about-story-grid{grid-template-columns:1fr!important;gap:40px!important;}
+    .about-story-sticky{position:static!important;}
+  }
+  @media (max-width: 760px){
+    .about-hero-band,.contact-hero-band{padding:104px 22px 64px!important;}
+    .about-section{padding:70px 0!important;}
+    .about-section-inner{padding:0 22px!important;}
+    .about-cta{padding:72px 22px!important;}
+    .contact-content{padding:42px 20px!important;}
+    .contact-booking{max-width:100%;flex-wrap:wrap;justify-content:center;padding:14px 18px!important;gap:10px!important;}
+    .contact-form-panel{padding:clamp(22px,6vw,34px)!important;}
+  }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
   }
@@ -199,7 +216,7 @@ function ProgressBar() {
 }
 
 // ─── NAV ─────────────────────────────────────────────────────────────────────
-function Nav({ page, setPage, cartCount = 0 }) {
+function Nav({ page, setPage }: { page: string; setPage: PageProps['setPage'] }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -269,7 +286,7 @@ function Nav({ page, setPage, cartCount = 0 }) {
 }
 
 // ─── FOOTER ──────────────────────────────────────────────────────────────────
-function Footer({ setPage }) {
+function Footer({ setPage }: PageProps) {
   return (
     <footer style={{background:C.bgDeep,padding:'64px 48px 28px',position:'relative',overflow:'hidden'}}>
       <Orbs variant="dark"/>
@@ -287,18 +304,19 @@ function Footer({ setPage }) {
           </div>
           <div>
             <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Services</p>
-            {['Business Websites','Business Automation','Digital Business Systems'].map(label=><button key={label} onClick={()=>setPage('home')} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif",textAlign:'left'}}>{label}</button>)}
+            {['Business Websites','Business Automation','Digital Business Systems'].map(label=><button key={label} onClick={()=>{setPage('home');window.setTimeout(()=>document.getElementById('services')?.scrollIntoView({behavior:'smooth'}),50);}} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif",textAlign:'left'}}>{label}</button>)}
           </div>
           <div>
             <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Contact</p>
             <a href="mailto:eunice.gwanja@gmail.com" style={{color:'rgba(255,255,255,0.58)',fontSize:13,textDecoration:'none'}}>eunice.gwanja@gmail.com</a>
             <div style={{display:'flex',gap:10,marginTop:18}}>
         {[
-          {href:'https://github.com/EGichuhi',icon:<Github size={15}/>},
-          {href:'https://www.linkedin.com/in/eunicegichuhi/',icon:<Linkedin size={15}/>},
-          {href:'mailto:eunice.gwanja@gmail.com',icon:<Mail size={15}/>},
+          {href:'https://github.com/EGichuhi',icon:<Github size={15}/>,label:'SafiBase on GitHub'},
+          {href:'https://www.linkedin.com/in/eunicegichuhi/',icon:<Linkedin size={15}/>,label:'Eunice on LinkedIn'},
+          {href:'mailto:eunice.gwanja@gmail.com',icon:<Mail size={15}/>,label:'Email Eunice'},
         ].map((s,i) => (
-          <a key={i} href={s.href} target="_blank" rel="noopener noreferrer"
+          <a key={i} href={s.href} target={s.href.startsWith('mailto:') ? undefined : '_blank'} rel={s.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+            aria-label={s.label}
             style={{width:38,height:38,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(255,255,255,0.07)',border:'1px solid rgba(255,255,255,0.12)',color:'rgba(255,255,255,0.5)',textDecoration:'none',transition:'all 0.2s'}}
             onMouseEnter={e=>{e.currentTarget.style.color=C.teal;e.currentTarget.style.borderColor=C.tealBorder;e.currentTarget.style.background='rgba(45,180,148,0.12)';}}
             onMouseLeave={e=>{e.currentTarget.style.color='rgba(255,255,255,0.5)';e.currentTarget.style.borderColor='rgba(255,255,255,0.12)';e.currentTarget.style.background='rgba(255,255,255,0.07)';}}
@@ -309,10 +327,6 @@ function Footer({ setPage }) {
         </div>
         <div style={{borderTop:'1px solid rgba(255,255,255,0.1)',paddingTop:22,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
           <p style={{color:'rgba(255,255,255,0.38)',fontSize:12}}>© {new Date().getFullYear()} SafiBase. All rights reserved.</p>
-          <div style={{display:'flex',gap:18}}>
-            <button onClick={()=>setPage('contact')} style={{background:'none',border:'none',color:'rgba(255,255,255,0.48)',cursor:'pointer',fontSize:12}}>Privacy Policy</button>
-            <button onClick={()=>setPage('contact')} style={{background:'none',border:'none',color:'rgba(255,255,255,0.48)',cursor:'pointer',fontSize:12}}>Terms & Conditions</button>
-          </div>
         </div>
       </div>
     </footer>
@@ -323,8 +337,8 @@ function Footer({ setPage }) {
 // PAGE: HOME
 // ═══════════════════════════════════════════════════════════════════════════════
 // ── Intersection-observer fade-up hook ────────────────────────────────────────
-function useFadeUp() {
-  const ref = useRef(null);
+function useFadeUp(): [React.RefObject<HTMLDivElement>, boolean] {
+  const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -337,7 +351,7 @@ function useFadeUp() {
   return [ref, visible];
 }
 
-function FadeSection({ children, delay = 0 }) {
+function FadeSection({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   const [ref, visible] = useFadeUp();
   return (
     <div ref={ref} style={{
@@ -367,13 +381,13 @@ const values = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-function AboutPage({ setPage }) {
+function AboutPage({ setPage }: PageProps) {
 
   return (
     <div style={{ background: C.bg, minHeight: '100vh' }}>
 
       {/* ── HERO BAND ────────────────────────────────────────────────────── */}
-      <div style={{
+      <div className="about-hero-band" style={{
         background: C.bgDeep,
         padding: '130px 48px 100px',
         position: 'relative',
@@ -406,7 +420,7 @@ function AboutPage({ setPage }) {
             <ChevronRight size={13} style={{transform:'rotate(180deg)'}}/> Back to Home
           </button>
 
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:80, alignItems:'center' }}>
+          <div className="about-hero-grid" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:80, alignItems:'center' }}>
             {/* Left: text */}
             <div>
               <span style={{
@@ -465,6 +479,9 @@ function AboutPage({ setPage }) {
                 <img
                   src="eunice-pro.jpeg"
                   alt="Eunice Gichuhi"
+                  width="260"
+                  height="320"
+                  fetchPriority="high"
                   style={{
                     width:260,height:320,objectFit:'cover',
                     borderRadius:20,display:'block',
@@ -512,15 +529,15 @@ function AboutPage({ setPage }) {
       </div>
 
       {/* ── MY STORY ─────────────────────────────────────────────────────── */}
-      <section style={{ padding:'100px 0', background:C.bg, position:'relative', overflow:'hidden' }}>
+      <section className="about-section" style={{ padding:'100px 0', background:C.bg, position:'relative', overflow:'hidden' }}>
         <Orbs/>
         <GridTexture/>
-        <div style={{ maxWidth:1100, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1 }}>
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1.5fr', gap:80, alignItems:'start' }}>
+        <div className="about-section-inner" style={{ maxWidth:1100, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1 }}>
+          <div className="about-story-grid" style={{ display:'grid', gridTemplateColumns:'1fr 1.5fr', gap:80, alignItems:'start' }}>
 
             {/* Sticky label side */}
               <FadeSection>
-                <div style={{ position:'sticky', top:120 }}>
+                <div className="about-story-sticky" style={{ position:'sticky', top:120 }}>
                   <span style={{
                     display:'inline-block',padding:'5px 16px',borderRadius:20,
                     background:C.tealSoft,border:`1px solid ${C.tealBorder}`,
@@ -546,6 +563,8 @@ function AboutPage({ setPage }) {
                     <img
                       src="eunice-casual.png"
                       alt="Eunice"
+                      loading="lazy"
+                      decoding="async"
                       style={{
                         width:200, height:240, objectFit:'cover', objectPosition:'top center',
                         borderRadius:16, display:'block',
@@ -594,9 +613,9 @@ function AboutPage({ setPage }) {
       </section>
 
       {/* ── VALUES ───────────────────────────────────────────────────────── */}
-      <section style={{ padding:'100px 0', background:C.bgAlt, position:'relative', overflow:'hidden' }}>
+      <section className="about-section" style={{ padding:'100px 0', background:C.bgAlt, position:'relative', overflow:'hidden' }}>
         <GridTexture/>
-        <div style={{ maxWidth:1100, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1 }}>
+        <div className="about-section-inner" style={{ maxWidth:1100, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1 }}>
           <FadeSection>
             <div style={{ textAlign:'center', marginBottom:68 }}>
               <span style={{
@@ -662,9 +681,9 @@ function AboutPage({ setPage }) {
   </div>
 </FadeSection>
       {/* ── SKILLS ───────────────────────────────────────────────────────── */}
-      <section style={{ padding:'100px 0', background:C.bg, position:'relative', overflow:'hidden' }}>
+      <section className="about-section" style={{ padding:'100px 0', background:C.bg, position:'relative', overflow:'hidden' }}>
         <Orbs/>
-        <div style={{ maxWidth:1100, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1 }}>
+        <div className="about-section-inner" style={{ maxWidth:1100, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1 }}>
           <FadeSection>
             <div style={{ marginBottom:64 }}>
               <span style={{
@@ -718,7 +737,7 @@ function AboutPage({ setPage }) {
 
     
       {/* ── SOCIAL / CTA ─────────────────────────────────────────────────── */}
-      <section style={{ padding:'100px 48px', background:C.bgDeep, textAlign:'center', position:'relative', overflow:'hidden' }}>
+      <section className="about-cta" style={{ padding:'100px 48px', background:C.bgDeep, textAlign:'center', position:'relative', overflow:'hidden' }}>
         <GridTexture dark/>
         <Orbs variant="dark"/>
         <div style={{ position:'relative', zIndex:1 }}>
@@ -762,11 +781,12 @@ function AboutPage({ setPage }) {
           {/* Social links */}
           <div style={{ display:'flex', gap:12, justifyContent:'center' }}>
             {[
-              { href:'https://github.com/EGichuhi', icon:<Github size={16}/> },
-              { href:'https://www.linkedin.com/in/eunicegichuhi/', icon:<Linkedin size={16}/> },
-              { href:'mailto:eunice.gwanja@gmail.com', icon:<Mail size={16}/> },
+              { href:'https://github.com/EGichuhi', icon:<Github size={16}/>, label:'SafiBase on GitHub' },
+              { href:'https://www.linkedin.com/in/eunicegichuhi/', icon:<Linkedin size={16}/>, label:'Eunice on LinkedIn' },
+              { href:'mailto:eunice.gwanja@gmail.com', icon:<Mail size={16}/>, label:'Email Eunice' },
             ].map((s,i) => (
-              <a key={i} href={s.href} target="_blank" rel="noopener noreferrer"
+              <a key={i} href={s.href} target={s.href.startsWith('mailto:') ? undefined : '_blank'} rel={s.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                aria-label={s.label}
                 style={{
                   width:40,height:40,borderRadius:10,
                   display:'flex',alignItems:'center',justifyContent:'center',
@@ -799,7 +819,7 @@ type PortfolioProject = {
   category: 'Web' | 'Data' | 'Research';
 };
 
-function WorkPage({ setPage }) {
+function WorkPage({ setPage }: PageProps) {
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
   const [filter, setFilter] = useState('All');
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -818,12 +838,12 @@ function WorkPage({ setPage }) {
     };
   }, [selectedProject]);
   const projects: PortfolioProject[] = [
-    {title:'Kaloga Drywall',year:'Published',type:'Business website · portfolio project',desc:'A published website for a drywall business, presenting its services and helping prospective customers take the next step.',image:'kaloga.png',technologies:['HTML','CSS','JavaScript','Responsive design'],link:'https://www.kalogadrywall.com',category:'Web'},
-    {title:'Kariuki Socials',year:'Website project',type:'Website · portfolio project',desc:'An editorial-style digital presence for coaching, social content and professional services.',image:'kariukisocial.png',technologies:['React','Content design','Responsive UI'],link:'https://www.jackiekariuki.ca',category:'Web'},
+    {title:'Kaloga Drywall',year:'Published',type:'Business website · portfolio project',desc:'A published website for a drywall business, presenting its services and helping prospective customers take the next step.',image:'kaloga.webp',technologies:['HTML','CSS','JavaScript','Responsive design'],link:'https://egichuhi.github.io/kaloga-drywall/',category:'Web'},
+    {title:'Kariuki Socials',year:'Website project',type:'Website · portfolio project',desc:'An editorial-style digital presence for coaching, social content and professional services.',image:'kariukisocial.webp',technologies:['React','Content design','Responsive UI'],link:'https://www.jackiekariuki.ca',category:'Web'},
     {title:'Customer Analysis & Product Insights',year:'Independent project',type:'Data analysis · personal project',desc:'An exploratory analysis of customer behavior and product trends, shared as a public code project.',image:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=75',technologies:['Python','Jupyter','Data visualization'],link:'https://github.com/EGichuhi/Customer_data_analysis',category:'Data'},
     {title:'Public Transport Accessibility',year:'Collaborative project',type:'Data project · collaboration',desc:'A collaborative data initiative focused on transport accessibility for people with disabilities in Nairobi.',image:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1400&q=75',technologies:['Python','Git','Data analysis'],link:'https://www.omdena.com/chapter-challenges/enhancing-public-transport-accessibility-for-insivible-disabilities-in-nairobi',category:'Data'},
     {title:'Smart Farming AI Initiative',year:'Collaborative project',type:'Data project · collaboration',desc:'A collaborative exploration of AI for sustainable agriculture in Kano State, Nigeria.',image:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1400&q=75',technologies:['Python','AI','Data analytics'],link:'https://www.omdena.com/chapter-challenges/smart-farming-using-ai-for-sustainable-agriculture-in-kano-state-nigeria',category:'Data'},
-    {title:'Upconversion Nanoparticle Research',year:'Research',type:'Academic research',desc:'Research and prototype development exploring core-shell upconversion nanoparticles and NIR-to-visible applications.',image:'labdev.jpg',technologies:['Nanoparticle synthesis','Spectroscopy','MATLAB'],link:'',category:'Research'},
+    {title:'Upconversion Nanoparticle Research',year:'Research',type:'Academic research',desc:'Research and prototype development exploring core-shell upconversion nanoparticles and NIR-to-visible applications.',image:'labdev.webp',technologies:['Nanoparticle synthesis','Spectroscopy','MATLAB'],link:'',category:'Research'},
   ];
 
   const filters = ['All','Web','Data','Research'];
@@ -847,10 +867,10 @@ function WorkPage({ setPage }) {
           </div>
           <div className="work-hero-visual" style={{position:'relative',minHeight:330}}>
             <div style={{position:'absolute',inset:'0 28px 28px 0',borderRadius:20,overflow:'hidden',border:'1px solid rgba(255,255,255,.16)',boxShadow:'0 26px 70px rgba(0,0,0,.32)'}}>
-              <img src="kaloga.png" alt="Preview of the Kaloga Drywall website project" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
+              <img src="kaloga.webp" alt="Preview of the Kaloga Drywall website project" fetchPriority="high" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
             </div>
             <div style={{position:'absolute',right:0,bottom:0,width:'48%',height:150,borderRadius:17,overflow:'hidden',border:'5px solid '+C.bgDeep,boxShadow:'0 20px 50px rgba(0,0,0,.32)'}}>
-              <img src="kariukisocial.png" alt="Preview of the Kariuki Socials website project" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
+              <img src="kariukisocial.webp" alt="Preview of the Kariuki Socials website project" loading="lazy" decoding="async" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
             </div>
             <div style={{position:'absolute',left:-12,bottom:8,padding:'11px 15px',borderRadius:12,background:'#f8f6f0',boxShadow:'0 12px 30px rgba(0,0,0,.2)',font:'600 11px "DM Sans",sans-serif',color:C.textDark,display:'flex',alignItems:'center',gap:8}}><span style={{width:8,height:8,borderRadius:'50%',background:C.teal}}/>Website and digital projects</div>
           </div>
@@ -885,8 +905,8 @@ function WorkPage({ setPage }) {
 
   {projects
     .filter(p => p.title === 'Kaloga Drywall')
-    .map((p, i) => (
-      <div key={i} className="card-hover work-feature-card"
+    .map(p => (
+      <div key={p.title} className="card-hover work-feature-card"
         role="button"
         tabIndex={0}
         aria-label={`View details for ${p.title}`}
@@ -934,7 +954,7 @@ function WorkPage({ setPage }) {
 
   <div className="work-card-grid" style={{display:'grid',gap:22}}>
     {visibleProjects
-      .map((p, i) => (
+      .map(p => (
         <article key={p.title} className="card-hover"
           style={{
             borderRadius:20,
@@ -1088,9 +1108,13 @@ function ContactPage() {
         );
       } catch (emailError) {
         console.error('Email notification failed:', emailError);
+        submittingRef.current = false;
+        setStatus('email-error');
+        return;
       }
 
       setStatus('sent');
+      submittingRef.current = false;
       setForm({name:'',business:'',email:'',service:'',budget:'',message:'',website:''});
     } catch (err) {
       console.error(err);
@@ -1099,12 +1123,12 @@ function ContactPage() {
     }
   };
   
-  const inp = {width:'100%',borderRadius:10,border:`1.5px solid ${C.borderMed}`,background:'#fff',padding:'13px 16px',color:C.textDark,fontSize:14,fontFamily:"'DM Sans',sans-serif",outline:'none',boxSizing:'border-box',transition:'border-color 0.2s'};
-  const lbl = {display:'block',color:C.textDim,fontSize:11,letterSpacing:'0.09em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif",fontWeight:600};
+  const inp: React.CSSProperties = {width:'100%',borderRadius:10,border:`1.5px solid ${C.borderMed}`,background:'#fff',padding:'13px 16px',color:C.textDark,fontSize:14,fontFamily:"'DM Sans',sans-serif",outline:'none',boxSizing:'border-box',transition:'border-color 0.2s'};
+  const lbl: React.CSSProperties = {display:'block',color:C.textDim,fontSize:11,letterSpacing:'0.09em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif",fontWeight:600};
 
   return (
     <div style={{background:C.bg,minHeight:'100vh'}}>
-      <div style={{background:C.bgDeep,padding:'130px 48px 80px',position:'relative',overflow:'hidden'}}>
+      <div className="contact-hero-band" style={{background:C.bgDeep,padding:'130px 48px 80px',position:'relative',overflow:'hidden'}}>
         <GridTexture dark/>
         <Orbs variant="dark"/>
         <div style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:1}}>
@@ -1114,11 +1138,11 @@ function ContactPage() {
         </div>
       </div>
             {/* Main Content - Stacked Layout */}
-      <div style={{maxWidth:1100, margin:'0 auto', padding:'80px 48px'}}>
+      <div className="contact-content" style={{maxWidth:1100, margin:'0 auto', padding:'80px 48px'}}>
 
         {/* Calendly Link - On Top */}
         <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <div style={{
+          <div className="contact-booking" style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 12,
@@ -1145,11 +1169,12 @@ function ContactPage() {
             >
               Book a Discovery Call →
             </a>
+            <span style={{color:C.textDim,fontSize:14}}>or email <a href="mailto:eunice.gwanja@gmail.com" style={{color:C.teal,fontWeight:600,textDecoration:'none'}}>Eunice directly</a></span>
           </div>
         </div>
 
         {/* Form - Below */}
-        <div style={{ 
+        <div className="contact-form-panel" style={{
           maxWidth: 680, 
           margin: '0 auto',
           background: '#fff', 
@@ -1160,7 +1185,7 @@ function ContactPage() {
         }}>
           
           {status === 'sent' ? (
-            <div style={{textAlign:'center', padding:'48px 0'}}>
+            <div role="status" aria-live="polite" style={{textAlign:'center', padding:'48px 0'}}>
               <div style={{width:68,height:68,borderRadius:'50%',background:C.tealSoft,border:`2px solid ${C.teal}`,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 22px'}}>
                 <CheckCircle size={28} color={C.teal}/>
               </div>
@@ -1178,11 +1203,16 @@ function ContactPage() {
                 {id:'email', label:'Email Address', type:'email', placeholder:'your@email.com', required:true},
               ].map(f => (
                 <div key={f.id}>
-                  <label style={lbl}>
+                  <label htmlFor={f.id} style={lbl}>
                     {f.label}{f.required && <span style={{color:C.teal}}> *</span>}
                   </label>
                   <input 
+                    id={f.id}
+                    name={f.id}
+                    autoComplete={f.id === 'name' ? 'name' : f.id === 'business' ? 'organization' : 'email'}
                     type={f.type} 
+                    minLength={f.id === 'name' ? 2 : undefined}
+                    maxLength={f.id === 'name' || f.id === 'business' ? 120 : undefined}
                     placeholder={f.placeholder} 
                     required={f.required}
                     value={form[f.id as keyof typeof form] || ''}
@@ -1195,8 +1225,10 @@ function ContactPage() {
               ))}
 
               <div>
-                <label style={lbl}>Type of service required <span style={{color:C.teal}}> *</span></label>
+                <label htmlFor="service" style={lbl}>Type of service required <span style={{color:C.teal}}> *</span></label>
                 <select 
+                  id="service"
+                  name="service"
                   required
                   value={form.service}
                   onChange={e => setForm({...form, service: e.target.value})}
@@ -1209,8 +1241,10 @@ function ContactPage() {
               </div>
 
               <div>
-                <label style={lbl}>Estimated budget <span style={{color:C.teal}}> *</span></label>
+                <label htmlFor="budget" style={lbl}>Estimated budget <span style={{color:C.teal}}> *</span></label>
                 <select
+                  id="budget"
+                  name="budget"
                   required
                   value={form.budget}
                   onChange={e => setForm({...form, budget: e.target.value})}
@@ -1223,13 +1257,17 @@ function ContactPage() {
 
               <div style={{position:'absolute',left:-10000,width:1,height:1,overflow:'hidden'}} aria-hidden="true">
                 <label>Leave this field empty</label>
-                <input type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/>
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/>
               </div>
 
               <div>
-                <label style={lbl}>Project description <span style={{color:C.teal}}> *</span></label>
+                <label htmlFor="message" style={lbl}>Project description <span style={{color:C.teal}}> *</span></label>
                 <textarea 
+                  id="message"
+                  name="message"
                   required 
+                  minLength={10}
+                  maxLength={5000}
                   rows={5} 
                   placeholder="Describe your business, the problem you want to solve and what a successful result would look like..."
                   value={form.message} 
@@ -1240,9 +1278,11 @@ function ContactPage() {
                 />
               </div>
 
-              {status === 'error' && (
-                <p style={{color:'#e05a5a',fontSize:13,fontFamily:"'DM Sans',sans-serif",background:'#fff0f0',border:'1px solid #f8c0c0',borderRadius:8,padding:'10px 14px',margin:0}}>
-                  Please complete the required fields and try again. If the problem continues, email eunice.gwanja@gmail.com.
+              {(status === 'error' || status === 'email-error') && (
+                <p role="alert" aria-live="assertive" style={{color:'#e05a5a',fontSize:13,fontFamily:"'DM Sans',sans-serif",background:'#fff0f0',border:'1px solid #f8c0c0',borderRadius:8,padding:'10px 14px',margin:0}}>
+                  {status === 'email-error'
+                    ? <>Your inquiry was recorded, but we couldn't confirm the email notification. Please also email <a href="mailto:eunice.gwanja@gmail.com" style={{color:'inherit',fontWeight:700}}>eunice.gwanja@gmail.com</a>.</>
+                    : <>We couldn't submit your inquiry. Please try again or email <a href="mailto:eunice.gwanja@gmail.com" style={{color:'inherit',fontWeight:700}}>eunice.gwanja@gmail.com</a>.</>}
                 </p>
               )}
 
@@ -1269,19 +1309,17 @@ function ContactPage() {
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function App() {
   const [page, setPage] = useState('home');
-  const [cart, setCart] = useState([]);
   useEffect(() => { window.scrollTo({top:0, behavior:'instant'}); }, [page]);
-  const cartCount = cart.reduce((s,i) => s + i.qty, 0);
 
   return (
     <>
       <style>{GS}</style>
       <ProgressBar/>
-      <Nav page={page} setPage={setPage} cartCount={cartCount}/>
+      <Nav page={page} setPage={setPage}/>
       {page==='home'    && <HomePage    setPage={setPage}/>}
       {page==='about'   && <AboutPage   setPage={setPage}/>} 
       {page==='work'    && <WorkPage    setPage={setPage}/>}
-      {page==='contact' && <ContactPage setPage={setPage}/>}
+      {page==='contact' && <ContactPage/>}
       <Footer setPage={setPage}/>
     </>
   );
