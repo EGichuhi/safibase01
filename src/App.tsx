@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Github, Linkedin, Mail, ExternalLink, ChevronDown, X, ArrowRight,
   Briefcase, Code2, Send, MapPin, Calendar,
@@ -6,31 +6,31 @@ import {
   ChevronRight, Zap, BarChart2, Globe, Menu
 } from 'lucide-react';
 
-// ─── BRIGHT WARM PALETTE ─────────────────────────────────────────────────────
-// Base: warm cream/parchment. Accents: cognac brown + teal.
+// ─── WARM EDITORIAL PALETTE ───────────────────────────────────────────────────
+// Base: warm cream. Accents: muted sage and cognac.
 // Think premium editorial — not dark mode, not clinical white.
 const C = {
-  bg:          '#fdf6ee',   // warm parchment — main background
-  bgAlt:       '#f5ead8',   // deeper warm cream — alternating sections
-  bgCard:      '#ffffff',   // cards: pure white with warm shadows
-  bgCardWarm:  '#fef9f3',   // slightly warm white for cards
-  bgDeep:      '#3d1f0e',   // deep espresso — hero, footer, CTA bands
-  bgDeepMid:   '#4e2a14',   // rich cognac — hero mid layer
-  cream:       '#fdf6ee',   // text on dark backgrounds
-  textDark:    '#2c1505',   // primary text on light bg
-  textMid:     '#6b3a1f',   // secondary text — warm brown
-  textDim:     '#a06040',   // muted text
-  teal:        '#2db494',   // primary accent — buttons, highlights
-  tealDark:    '#1e9478',   // hover state for teal
-  tealSoft:    'rgba(45,180,148,0.12)',
-  tealBorder:  'rgba(45,180,148,0.3)',
-  cognac:      '#c4622d',   // warm accent — badges, decorative
-  cognacSoft:  'rgba(196,98,45,0.1)',
-  border:      'rgba(100,50,20,0.1)',
-  borderMed:   'rgba(100,50,20,0.18)',
-  shadow:      '0 4px 24px rgba(60,20,5,0.08)',
-  shadowMd:    '0 8px 40px rgba(60,20,5,0.12)',
-  shadowLg:    '0 20px 60px rgba(60,20,5,0.16)',
+  bg:          '#f6f3ed',
+  bgAlt:       '#ece8df',
+  bgCard:      '#fcfbf8',
+  bgCardWarm:  '#f8f5ee',
+  bgDeep:      '#292722',
+  bgDeepMid:   '#39362f',
+  cream:       '#f6f3ed',
+  textDark:    '#282722',
+  textMid:     '#5c584f',
+  textDim:     '#746e63',
+  teal:        '#4f705e',
+  tealDark:    '#3e594b',
+  tealSoft:    'rgba(79,112,94,0.12)',
+  tealBorder:  'rgba(79,112,94,0.28)',
+  cognac:      '#a87955',
+  cognacSoft:  'rgba(168,121,85,0.1)',
+  border:      'rgba(55,49,39,0.1)',
+  borderMed:   'rgba(55,49,39,0.18)',
+  shadow:      '0 8px 28px rgba(40,36,28,0.07)',
+  shadowMd:    '0 14px 40px rgba(40,36,28,0.1)',
+  shadowLg:    '0 24px 64px rgba(40,36,28,0.14)',
 };
 
 // ─── GLOBAL STYLES ────────────────────────────────────────────────────────────
@@ -66,6 +66,23 @@ const GS = `
 
   .card-hover{transition:all .28s cubic-bezier(.22,1,.36,1);}
   .card-hover:hover{transform:translateY(-5px);box-shadow:${C.shadowLg};}
+  .work-filter{border:1px solid ${C.borderMed};background:transparent;color:${C.textMid};cursor:pointer;border-radius:999px;padding:10px 16px;font:500 13px "DM Sans",sans-serif;transition:all .2s ease;}
+  .work-filter:hover,.work-filter[aria-pressed="true"]{border-color:${C.teal};background:${C.teal};color:#fff;}
+  .work-visual img{transition:transform .65s cubic-bezier(.2,.8,.2,1);}
+  .work-visual:hover img{transform:scale(1.035);}
+  .work-modal-backdrop{animation:fadeIn .18s ease both;}
+  .work-modal-panel{animation:fadeUp .25s cubic-bezier(.2,.8,.2,1) both;}
+  .hero-grid{grid-template-columns:1.04fr .96fr;}
+  .work-hero-grid{grid-template-columns:1fr .8fr;}
+  .work-feature-card{grid-template-columns:1.2fr 1fr;}
+  .work-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  @media (max-width: 900px){
+    .nav-links{gap:18px!important;}
+    .hero-grid,.work-hero-grid{grid-template-columns:1fr;}
+    .work-feature-card{grid-template-columns:1fr!important;}
+    .hero-showcase{min-height:390px!important;}
+    .work-card-grid{grid-template-columns:1fr 1fr;}
+  }
 
   .teal-btn{
     background:${C.teal};color:#fff;border:none;cursor:pointer;
@@ -73,7 +90,7 @@ const GS = `
     transition:all .22s ease;
     display:inline-flex;align-items:center;gap:8px;
   }
-  .teal-btn:hover{background:${C.tealDark};transform:translateY(-1px);box-shadow:0 8px 24px rgba(45,180,148,0.35);}
+  .teal-btn:hover{background:${C.tealDark};transform:translateY(-1px);box-shadow:0 8px 24px ${C.tealBorder};}
 
   .ghost-btn{
     background:transparent;border:1.5px solid ${C.borderMed};cursor:pointer;
@@ -105,9 +122,12 @@ const GS = `
     .menu-button{display:flex!important;}
     .hero-inner{padding:104px 20px 72px!important;}
     .section-inner{padding-left:20px!important;padding-right:20px!important;}
-    .service-grid,.audience-grid,.process-grid,.project-grid{grid-template-columns:1fr!important;}
+    .service-grid,.audience-grid,.process-grid,.project-grid,.work-card-grid{grid-template-columns:1fr!important;}
     .intro-grid{grid-template-columns:1fr!important;}
     .footer-grid{grid-template-columns:1fr 1fr!important;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
   }
 `;
 
@@ -115,13 +135,13 @@ const GS = `
 function Orbs({ variant = 'light' }) {
   const orbs = variant === 'dark'
     ? [
-        { w:500, h:500, top:'-15%', right:'-10%', bg:'rgba(45,180,148,0.12)' },
-        { w:400, h:400, bottom:'-10%', left:'-8%', bg:'rgba(196,98,45,0.15)' },
-        { w:300, h:300, top:'40%', left:'30%', bg:'rgba(45,180,148,0.06)' },
+        { w:500, h:500, top:'-15%', right:'-10%', bg:'rgba(102,135,119,0.12)' },
+        { w:400, h:400, bottom:'-10%', left:'-8%', bg:'rgba(168,121,85,0.12)' },
+        { w:300, h:300, top:'40%', left:'30%', bg:'rgba(102,135,119,0.06)' },
       ]
     : [
-        { w:600, h:600, top:'-20%', right:'-15%', bg:'rgba(45,180,148,0.07)' },
-        { w:400, h:400, bottom:'-5%', left:'-8%', bg:'rgba(196,98,45,0.08)' },
+        { w:600, h:600, top:'-20%', right:'-15%', bg:'rgba(102,135,119,0.07)' },
+        { w:400, h:400, bottom:'-5%', left:'-8%', bg:'rgba(168,121,85,0.06)' },
       ];
   return (
     <>
@@ -162,7 +182,7 @@ function ProgressBar() {
   }, []);
   return (
     <div style={{position:'fixed',top:0,left:0,right:0,height:3,zIndex:400,background:'transparent'}}>
-      <div style={{height:'100%',width:`${pct}%`,background:`linear-gradient(90deg,${C.teal},#6ee8cc)`,transition:'width 0.1s',borderRadius:'0 2px 2px 0',boxShadow:'0 0 8px rgba(45,180,148,0.6)'}}/>
+      <div style={{height:'100%',width:`${pct}%`,background:`linear-gradient(90deg,${C.teal},#a1b6a8)`,transition:'width 0.1s',borderRadius:'0 2px 2px 0',boxShadow:`0 0 8px ${C.tealBorder}`}}/>
     </div>
   );
 }
@@ -298,6 +318,7 @@ function HomePage({ setPage }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = canvas.getContext('2d');
     let raf;
     const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; };
@@ -371,25 +392,27 @@ function HomePage({ setPage }) {
         <Orbs variant="dark"/>
 
         {/* Animated gradient ring */}
-        <div style={{position:'absolute',width:700,height:700,borderRadius:'50%',border:'1px solid rgba(45,180,148,0.08)',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:0,animation:'spinSlow 30s linear infinite'}}/>
-        <div style={{position:'absolute',width:500,height:500,borderRadius:'50%',border:'1px solid rgba(196,98,45,0.08)',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:0,animation:'spinSlow 20s linear infinite reverse'}}/>
+        <div style={{position:'absolute',width:700,height:700,borderRadius:'50%',border:`1px solid ${C.tealBorder}`,top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:0,opacity:.32,animation:'spinSlow 30s linear infinite'}}/>
+        <div style={{position:'absolute',width:500,height:500,borderRadius:'50%',border:`1px solid ${C.cognac}25`,top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:0,opacity:.45,animation:'spinSlow 20s linear infinite reverse'}}/>
 
-        <div className="hero-inner" style={{position:'relative',zIndex:2,maxWidth:1100,margin:'0 auto',textAlign:'center'}}>
+        <div className="hero-inner" style={{position:'relative',zIndex:2,maxWidth:1250,width:'100%',margin:'0 auto'}}>
+          <div className="hero-grid" style={{display:'grid',alignItems:'center',gap:54}}>
+          <div>
           {/* Badge */}
-          <div style={{display:'inline-flex',alignItems:'center',gap:8,padding:'8px 22px',borderRadius:40,border:'1px solid rgba(45,180,148,0.3)',background:'rgba(45,180,148,0.1)',backdropFilter:'blur(10px)',marginBottom:36,animation:'fadeUp .6s ease both'}}>
+          <div style={{display:'inline-flex',alignItems:'center',gap:8,padding:'8px 18px',borderRadius:40,border:`1px solid ${C.tealBorder}`,background:'rgba(102,135,119,0.12)',backdropFilter:'blur(10px)',marginBottom:28,animation:'fadeUp .6s ease both'}}>
             <div style={{width:7,height:7,borderRadius:'50%',background:C.teal,boxShadow:`0 0 10px ${C.teal}`,animation:'pulse 2s infinite'}}/>
             <span style={{color:'rgba(255,255,255,0.9)',fontSize:12,letterSpacing:'0.18em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:500}}>Digital Solutions Studio · Toronto & GTA</span>
           </div>
 
-          <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(44px,7.5vw,88px)',lineHeight:1.05,color:'#fff',marginBottom:28,letterSpacing:'-0.025em',animation:'fadeUp .65s .1s ease both'}}>
+          <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(42px,5.6vw,72px)',lineHeight:1.06,color:'#fff',marginBottom:22,letterSpacing:'-0.025em',animation:'fadeUp .65s .1s ease both'}}>
             Your business deserves a better digital presence.
           </h1>
 
-          <p style={{color:'rgba(255,255,255,0.6)',fontSize:'clamp(16px,2vw,20px)',maxWidth:640,margin:'0 auto 44px',lineHeight:1.8,fontFamily:"'DM Sans',sans-serif",animation:'fadeUp .65s .2s ease both'}}>
+          <p style={{color:'rgba(255,255,255,0.72)',fontSize:'clamp(16px,2vw,19px)',maxWidth:610,margin:'0 0 32px',lineHeight:1.8,fontFamily:"'DM Sans',sans-serif",animation:'fadeUp .65s .2s ease both'}}>
             We design professional websites and practical digital systems that help businesses attract customers, simplify everyday operations and grow.
           </p>
 
-          <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap',marginBottom:56,animation:'fadeUp .65s .3s ease both'}}>
+          <div style={{display:'flex',gap:14,justifyContent:'flex-start',flexWrap:'wrap',animation:'fadeUp .65s .3s ease both'}}>
             <button className="teal-btn" onClick={()=>setPage('contact')} style={{padding:'15px 34px',borderRadius:12,fontSize:15}}>
               Start a Project <ArrowRight size={16}/>
             </button>
@@ -397,7 +420,42 @@ function HomePage({ setPage }) {
               Explore Our Services
             </button>
           </div>
-
+          </div>
+          <div className="hero-showcase" role="img" aria-label="Illustration of connected website, booking, and customer management tools" style={{position:'relative',minHeight:430,animation:'fadeUp .7s .2s ease both'}}>
+            <div style={{position:'absolute',inset:'18px 24px 12px 0',border:'1px solid rgba(255,255,255,0.16)',borderRadius:26,background:'linear-gradient(145deg,rgba(255,255,255,0.1),rgba(255,255,255,0.035))',backdropFilter:'blur(16px)',transform:'rotate(-3deg)'}}/>
+            <div style={{position:'absolute',inset:'0 0 30px 28px',border:'1px solid rgba(255,255,255,0.18)',borderRadius:24,background:'#f7f5ef',boxShadow:'0 30px 90px rgba(0,0,0,.32)',overflow:'hidden'}}>
+              <div style={{height:44,background:'#eeece5',display:'flex',alignItems:'center',gap:7,padding:'0 16px',borderBottom:'1px solid rgba(40,39,34,.08)'}}>
+                {['#bd8870','#d3b77b',C.teal].map(color=><span key={color} style={{width:8,height:8,borderRadius:'50%',background:color}}/>)}<span style={{marginLeft:12,font:'11px "DM Sans",sans-serif',color:'#756f65'}}>safibase.studio</span>
+              </div>
+              <div style={{padding:'22px 24px',display:'grid',gridTemplateColumns:'1fr auto',alignItems:'center',gap:8}}>
+                <div><p style={{font:'600 10px "DM Sans",sans-serif',color:C.teal,letterSpacing:'.12em',marginBottom:8}}>BUSINESS WORKSPACE</p><p style={{font:"600 22px 'Playfair Display',serif",color:C.textDark}}>Everything, in one place.</p></div>
+                <div style={{width:34,height:34,borderRadius:10,background:C.tealSoft,display:'grid',placeItems:'center',color:C.teal}}><Layers size={17}/></div>
+              </div>
+              <div style={{padding:'0 24px 22px',display:'grid',gridTemplateColumns:'1.2fr .8fr',gap:12}}>
+                <div style={{background:'#fff',border:'1px solid rgba(40,39,34,.08)',borderRadius:15,padding:16}}>
+                  <p style={{font:'600 11px "DM Sans",sans-serif',color:C.textMid,marginBottom:16}}>Recent activity</p>
+                  {['New inquiry','Appointment request','Customer follow-up'].map((label,i)=><div key={label} style={{display:'flex',alignItems:'center',gap:9,marginBottom:13}}>
+                    <span style={{width:25,height:25,borderRadius:8,background:i===1?C.cognacSoft:C.tealSoft,color:i===1?C.cognac:C.teal,display:'grid',placeItems:'center'}}>{i===1?<Calendar size={12}/>:<CheckCircle size={12}/>}</span>
+                    <span style={{font:'11px "DM Sans",sans-serif',color:C.textMid}}>{label}</span>
+                  </div>)}
+                </div>
+                <div style={{background:'#fff',border:'1px solid rgba(40,39,34,.08)',borderRadius:15,padding:16}}>
+                  <p style={{font:'600 11px "DM Sans",sans-serif',color:C.textMid,marginBottom:12}}>Your tools</p>
+                  {[['Website',C.teal],['Bookings',C.cognac],['Customers','#7e8278']].map(([label,color])=><div key={label} style={{display:'flex',alignItems:'center',gap:8,padding:'9px 0',borderBottom:'1px solid rgba(40,39,34,.06)'}}>
+                    <span style={{width:7,height:7,borderRadius:'50%',background:color}}/><span style={{font:'11px "DM Sans",sans-serif',color:C.textMid}}>{label}</span><ArrowRight size={11} color={C.textDim} style={{marginLeft:'auto'}}/>
+                  </div>)}
+                </div>
+              </div>
+              <div style={{margin:'0 24px',borderRadius:13,background:C.bgAlt,padding:'12px 15px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{font:'11px "DM Sans",sans-serif',color:C.textMid}}>A connected digital foundation</span><span style={{font:'600 10px "DM Sans",sans-serif',color:C.teal}}>BUILT AROUND YOU</span>
+              </div>
+            </div>
+            <div className="hero-float-card" style={{position:'absolute',right:-5,bottom:0,padding:'14px 18px',borderRadius:15,background:'#fff',boxShadow:'0 18px 50px rgba(0,0,0,.2)',display:'flex',alignItems:'center',gap:11}}>
+              <div style={{width:36,height:36,borderRadius:11,background:C.tealSoft,color:C.teal,display:'grid',placeItems:'center'}}><Zap size={17}/></div>
+              <div><p style={{font:'600 12px "DM Sans",sans-serif',color:C.textDark}}>Less busywork</p><p style={{font:'11px "DM Sans",sans-serif',color:C.textDim,marginTop:3}}>More room to grow</p></div>
+            </div>
+          </div>
+          </div>
         </div>
 
         {/* Scroll indicator */}
@@ -1136,112 +1194,139 @@ function AboutPage({ setPage }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 // PAGE: WORK & PROJECTS
 // ═══════════════════════════════════════════════════════════════════════════════
+type PortfolioProject = {
+  title: string;
+  year: string;
+  type: string;
+  desc: string;
+  image: string;
+  technologies: string[];
+  link: string;
+  category: 'Web' | 'Data' | 'Research';
+};
+
 function WorkPage({ setPage }) {
-  const [webModal, setWebModal] = useState(false);
-
-  const experiences = [
-    {role:'Founder & Systems Designer',company:'Safibase · Toronto, ON',date:'2025 – Present',bullets:['Founded Safibase as a digital solutions studio for small service businesses.','Created practical CRM pipelines, onboarding automations, dashboards and website concepts.','Developed reusable project structures for clear, maintainable delivery.','Built a project approach focused on useful scope and straightforward handoff.']},
-    {role:'B2B IT Intern',company:'Philip Morris International · Toronto, ON (Hybrid)',date:'APR 2025 – AUG 2025',bullets:['Validated data pipelines for accurate synchronization between ERP systems (SAP) and partner tools.','Assisted in development and testing of internal tool features (JIRA, Confluence).','Collaborated cross-functionally and provided technical support for multiple projects.','Gained hands-on experience with data integration via Qualtrics-based workflows.']},
-    {role:'Operations Engineer & Technology Intern',company:'Second Bind · Toronto, ON',date:'JAN 2025 – APR 2025',bullets:['Implemented AI automations to eliminate repetitive tasks and streamline operational workflows.','Identified bottlenecks and explored technology solutions for operational delays.','Supported process redesign and technology-driven improvements.']},
-    {role:'Data Analyst',company:'Telus International · Vancouver, BC (Remote)',date:'JAN 2024 – JUNE 2024',bullets:['Reviewed AI-generated responses with 98% accuracy in protocol adherence.','Improved reliability of user-facing outputs by identifying and resolving AI inconsistencies.','Upskilled in SQL, database querying, and Jupyter Notebooks.']},
-    {role:'Data Engineering Intern',company:'AmLive · Toronto, ON (Hybrid)',date:'JAN 2023 – APR 2023',bullets:['Applied Python for data analysis and visualization across 5 projects.','Designed a MongoDB data pipeline to streamline storage and retrieval.','Built an ETL process for music streaming data aggregation.']},
+  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
+  const [filter, setFilter] = useState('All');
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!selectedProject) return;
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedProject(null);
+    };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
+    closeButtonRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedProject]);
+  const projects: PortfolioProject[] = [
+    {title:'Kaloga Drywall',year:'Published',type:'Business website · portfolio project',desc:'A published website for a drywall business, presenting its services and helping prospective customers take the next step.',image:'kaloga.png',technologies:['HTML','CSS','JavaScript','Responsive design'],link:'https://www.kalogadrywall.com',category:'Web'},
+    {title:'Kariuki Socials',year:'Website project',type:'Website · portfolio project',desc:'An editorial-style digital presence for coaching, social content and professional services.',image:'kariukisocial.png',technologies:['React','Content design','Responsive UI'],link:'https://www.jackiekariuki.ca',category:'Web'},
+    {title:'Customer Analysis & Product Insights',year:'Independent project',type:'Data analysis · personal project',desc:'An exploratory analysis of customer behavior and product trends, shared as a public code project.',image:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=75',technologies:['Python','Jupyter','Data visualization'],link:'https://github.com/EGichuhi/Customer_data_analysis',category:'Data'},
+    {title:'Public Transport Accessibility',year:'Collaborative project',type:'Data project · collaboration',desc:'A collaborative data initiative focused on transport accessibility for people with disabilities in Nairobi.',image:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1400&q=75',technologies:['Python','Git','Data analysis'],link:'https://www.omdena.com/chapter-challenges/enhancing-public-transport-accessibility-for-insivible-disabilities-in-nairobi',category:'Data'},
+    {title:'Smart Farming AI Initiative',year:'Collaborative project',type:'Data project · collaboration',desc:'A collaborative exploration of AI for sustainable agriculture in Kano State, Nigeria.',image:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1400&q=75',technologies:['Python','AI','Data analytics'],link:'https://www.omdena.com/chapter-challenges/smart-farming-using-ai-for-sustainable-agriculture-in-kano-state-nigeria',category:'Data'},
+    {title:'Upconversion Nanoparticle Research',year:'Research',type:'Academic research',desc:'Research and prototype development exploring core-shell upconversion nanoparticles and NIR-to-visible applications.',image:'labdev.jpg',technologies:['Nanoparticle synthesis','Spectroscopy','MATLAB'],link:'',category:'Research'},
   ];
 
-  const projects = [
-    {title:'PLGA Coating Drug Optimization Model',year:'2026',desc:'Computational model for optimizing PLGA polymer coating parameters — balancing release kinetics, degradation rate, and biocompatibility.',image:'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&q=80',technologies:['Python','COMSOL','MATLAB','Drug Delivery'],link:'#',category:'Research'},
-    {title:'NaYF₄:Yb,Er@NaYF₄ NP Upconversion',year:'2025',desc:'Lab research and prototype development for core-shell upconversion nanoparticles — NIR-to-visible photon upconversion applications.',image:'labdev.jpg?auto=format&fit=crop&q=80',technologies:['Nanoparticle Synthesis','Spectroscopy','MATLAB','Materials Science'],link:'#',category:'Research'},
-    {title:'Smart Farming AI Initiative',year:'2024',desc:'AI solutions for sustainable agriculture in Kano State, Nigeria.',image:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&q=80',technologies:['Python','AI','Data Analytics','ML'],link:'https://www.omdena.com/chapter-challenges/smart-farming-using-ai-for-sustainable-agriculture-in-kano-state-nigeria',category:'Data'},
-    {title:'Public Transport Accessibility',year:'2024',desc:'Transport data analysis to improve accessibility for people with disabilities in Nairobi.',image:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80',technologies:['Python','Git','Data Analytics'],link:'https://www.omdena.com/chapter-challenges/enhancing-public-transport-accessibility-for-insivible-disabilities-in-nairobi',category:'Data'},
-    {title:'Customer Analysis & Product Insights',year:'2023',desc:'Advanced EDA analyzing customer behavior and sales trends across product lines.',image:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80',technologies:['Python','Jupyter','Data Visualization'],link:'https://github.com/EGichuhi/Customer_data_analysis',category:'Data'},
-    {title:'Web Development Portfolio',year:'2025–Present',desc:'Professional websites and web apps for service businesses — including a tech blog and e-commerce store.',image:'webdev.jpg?auto=format&fit=crop&q=80',technologies:['React','Next.js','HTML/CSS','JavaScript'],link:'#',category:'Web', subProjects:['blog','store']},
-  ];
-
-  const catColor   = { Research:C.cognac, Data:C.teal, Web:'#7c5fe8' };
-  const catBg      = { Research:C.cognacSoft, Data:C.tealSoft, Web:'rgba(124,95,232,0.1)' };
+  const filters = ['All','Web','Data','Research'];
+  const visibleProjects = projects.filter(p => p.title !== 'Kaloga Drywall' && (filter === 'All' || p.category === filter));
 
   return (
     <div style={{background:C.bg,minHeight:'100vh'}}>
       {/* Header band */}
-      <div style={{background:C.bgDeep,padding:'130px 48px 80px',position:'relative',overflow:'hidden'}}>
+      <header style={{background:C.bgDeep,padding:'120px 0 74px',position:'relative',overflow:'hidden'}}>
         <GridTexture dark/>
         <Orbs variant="dark"/>
-        <div style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:1}}>
+        <div className="section-inner work-hero-grid" style={{maxWidth:1250,margin:'0 auto',position:'relative',zIndex:1,display:'grid',gap:54,alignItems:'center'}}>
+          <div>
           <button onClick={()=>setPage('home')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.4)',fontSize:13,fontFamily:"'DM Sans',sans-serif",display:'flex',alignItems:'center',gap:6,marginBottom:28}}>
             <ChevronRight size={13} style={{transform:'rotate(180deg)'}}/> Back to Home
           </button>
-          <span style={{display:'inline-block',padding:'5px 16px',borderRadius:20,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,color:C.teal,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>Career & Portfolio</span>
-          <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(34px,5vw,58px)',color:'#fff',marginBottom:14,lineHeight:1.15}}>Work Experience & Projects</h1>
-          <p style={{color:'rgba(255,255,255,0.5)',fontSize:16,fontFamily:"'DM Sans',sans-serif",maxWidth:540,lineHeight:1.75}}>A track record across systems design, engineering research, data analysis, and technology operations.</p>
+          <span style={{display:'inline-block',padding:'5px 16px',borderRadius:20,background:'rgba(102,135,119,0.16)',border:`1px solid ${C.tealBorder}`,color:'#b8c8bd',fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:18}}>Selected Projects</span>
+          <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(42px,6vw,72px)',color:'#f8f6f0',marginBottom:18,lineHeight:1.04}}>Digital work, shaped around real needs.</h1>
+          <p style={{color:'rgba(255,255,255,0.66)',fontSize:16,fontFamily:"'DM Sans',sans-serif",maxWidth:530,lineHeight:1.8}}>Explore published website projects, independent data work, collaborations and academic research. Each project is labeled clearly—without overstating client work or results.</p>
+          <button className="teal-btn" onClick={()=>document.getElementById('project-gallery')?.scrollIntoView({behavior:'smooth'})} style={{marginTop:28,padding:'13px 20px',borderRadius:11}}>Explore selected work <ArrowRight size={15}/></button>
+          </div>
+          <div className="work-hero-visual" style={{position:'relative',minHeight:330}}>
+            <div style={{position:'absolute',inset:'0 28px 28px 0',borderRadius:20,overflow:'hidden',border:'1px solid rgba(255,255,255,.16)',boxShadow:'0 26px 70px rgba(0,0,0,.32)'}}>
+              <img src="kaloga.png" alt="Preview of the Kaloga Drywall website project" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
+            </div>
+            <div style={{position:'absolute',right:0,bottom:0,width:'48%',height:150,borderRadius:17,overflow:'hidden',border:'5px solid '+C.bgDeep,boxShadow:'0 20px 50px rgba(0,0,0,.32)'}}>
+              <img src="kariukisocial.png" alt="Preview of the Kariuki Socials website project" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
+            </div>
+            <div style={{position:'absolute',left:-12,bottom:8,padding:'11px 15px',borderRadius:12,background:'#f8f6f0',boxShadow:'0 12px 30px rgba(0,0,0,.2)',font:'600 11px "DM Sans",sans-serif',color:C.textDark,display:'flex',alignItems:'center',gap:8}}><span style={{width:8,height:8,borderRadius:'50%',background:C.teal}}/>Website and digital projects</div>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div style={{maxWidth:1100,margin:'0 auto',padding:'80px 48px'}}>
+      <main className="section-inner" style={{maxWidth:1250,margin:'0 auto',paddingTop:76,paddingBottom:90}}>
       {/* Projects */}
-<div style={{display:'flex', alignItems:'center', gap:16, marginBottom:52}}>
+<div id="project-gallery" style={{display:'flex',alignItems:'end',justifyContent:'space-between',gap:24,flexWrap:'wrap',marginBottom:34}}>
+  <div style={{display:'flex',alignItems:'center',gap:16}}>
   <div style={{width:44, height:44, borderRadius:12, background:C.tealSoft, border:`1px solid ${C.tealBorder}`, display:'flex', alignItems:'center', justifyContent:'center'}}>
     <Code2 size={19} color={C.teal}/>
   </div>
   <div>
-    <p style={{color:C.teal, fontSize:11, letterSpacing:'0.16em', textTransform:'uppercase', margin:'0 0 2px', fontFamily:"'DM Sans',sans-serif", fontWeight:600}}>Portfolio</p>
-    <h2 style={{fontFamily:"'Playfair Display',serif", fontSize:32, color:C.textDark, margin:0}}>Projects & Research</h2>
+    <p style={{color:C.teal, fontSize:11, letterSpacing:'0.16em', textTransform:'uppercase', margin:'0 0 2px', fontFamily:"'DM Sans',sans-serif", fontWeight:600}}>The portfolio</p>
+    <h2 style={{fontFamily:"'Playfair Display',serif", fontSize:32, color:C.textDark, margin:0}}>Selected work</h2>
+  </div>
+  </div>
+  <div role="group" aria-label="Filter projects" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+    {filters.map(item=><button key={item} type="button" className="work-filter" aria-pressed={filter===item} onClick={()=>setFilter(item)}>{item==='All'?'All projects':item==='Web'?'Websites':item==='Data'?'Data projects':'Research'}</button>)}
   </div>
 </div>
 
-{/* ====================== SAFIBASE - FEATURED FIRST ====================== */}
-<div style={{marginBottom: 80}}>
+{/* Featured business website */}
+<div style={{display:filter==='All'||filter==='Web'?'block':'none',marginBottom:64}}>
   <div style={{display:'flex', alignItems:'center', gap:12, marginBottom:24}}>
-    <span style={{padding:'4px 14px', borderRadius:20, background:C.tealSoft, color:C.teal, fontSize:12, fontWeight:600, letterSpacing:'0.08em'}}>
-      FEATURED
+    <span style={{padding:'5px 12px', borderRadius:20, background:C.tealSoft, color:C.teal, fontSize:10, fontWeight:700, letterSpacing:'0.1em',textTransform:'uppercase'}}>
+      Website project
     </span>
-    <h3 style={{fontFamily:"'Playfair Display',serif", fontSize:28, color:C.textDark, margin:0}}>Safibase — Portfolio</h3>
+    <h3 style={{fontFamily:"'Playfair Display',serif", fontSize:24, color:C.textDark, margin:0}}>A closer look</h3>
   </div>
 
   {projects
-    .filter(p => p.title === 'Web Development Portfolio')
+    .filter(p => p.title === 'Kaloga Drywall')
     .map((p, i) => (
-      <div key={i} className="card-hover" 
-        onClick={() => setWebModal(true)}
+      <div key={i} className="card-hover work-feature-card"
+        role="button"
+        tabIndex={0}
+        aria-label={`View details for ${p.title}`}
+        onClick={() => setSelectedProject(p)}
+        onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelectedProject(p);}}}
         style={{
-          borderRadius:24,
-          overflow:'hidden',
+          borderRadius:22,
+          overflow:'hidden',display:'grid',
           border:`1px solid ${C.border}`,
           background:C.bgCard,
           boxShadow:C.shadow,
           cursor:'pointer',
-          maxWidth: 920,
+          maxWidth:1120,
           margin:'0 auto'
         }}>
-        
-        <div style={{position:'relative', aspectRatio:'16/9', overflow:'hidden'}}>
+        <div className="work-visual" style={{position:'relative',minHeight:330,overflow:'hidden',background:C.bgAlt}}>
           <img 
-            src="webdev.jpg"
+            src={p.image}
             alt={p.title} 
-            style={{width:'100%', height:'100%', objectFit:'cover', transition:'transform 0.6s'}}
-            onMouseEnter={e => e.target.style.transform = 'scale(1.05)'}
-            onMouseLeave={e => e.target.style.transform = 'scale(1)'}
+            loading="lazy"
+            decoding="async"
+            style={{width:'100%', height:'100%', objectFit:'cover',objectPosition:'top',position:'absolute',inset:0}}
           />
-          <div style={{position:'absolute', inset:0, background:'linear-gradient(to top, rgba(40,15,5,0.8), transparent 50%)'}}/>
-          
-          <div style={{position:'absolute', top:20, left:20, display:'flex', gap:8}}>
-            <span style={{padding:'4px 12px', borderRadius:12, background:catBg[p.category], border:`1px solid ${catColor[p.category]}40`, color:catColor[p.category], fontSize:11, fontWeight:600}}>Web Development</span>
-            <span style={{padding:'4px 12px', borderRadius:12, background:'rgba(0,0,0,0.4)', color:'white', fontSize:11}}>{p.year}</span>
-          </div>
+          <span style={{position:'absolute',left:18,top:18,padding:'7px 11px',borderRadius:999,background:'rgba(41,39,34,.86)',color:'#f8f6f0',font:'600 10px "DM Sans",sans-serif',letterSpacing:'.06em',textTransform:'uppercase'}}>Published website</span>
         </div>
 
-        <div style={{padding:'32px 36px'}}>
-          <p style={{color:C.textDim, fontSize:15.5, lineHeight:1.7, marginBottom:20}}>
-            {p.desc}
-          </p>
-          <div style={{display:'flex', flexWrap:'wrap', gap:6}}>
-            {p.technologies.map((t, j) => (
-              <span key={j} style={{padding:'4px 12px', borderRadius:12, background:C.tealSoft, border:`1px solid ${C.tealBorder}`, color:C.teal, fontSize:12, fontWeight:500}}>
-                {t}
-              </span>
-            ))}
+        <div style={{padding:'clamp(24px,4vw,42px)',display:'flex',flexDirection:'column',justifyContent:'center'}}>
+          <span style={{color:C.teal,font:'700 10px "DM Sans",sans-serif',letterSpacing:'.13em',textTransform:'uppercase',marginBottom:12}}>{p.type}</span>
+          <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(27px,3vw,40px)',color:C.textDark,lineHeight:1.12,marginBottom:15}}>{p.title}</h3>
+          <p style={{color:C.textDim,fontSize:14.5,lineHeight:1.75,marginBottom:22}}>{p.desc}</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:24}}>
+            {p.technologies.map(t=><span key={t} style={{padding:'6px 10px',borderRadius:8,background:C.bgAlt,color:C.textMid,fontSize:11,fontWeight:600}}>{t}</span>)}
           </div>
-          <div style={{marginTop:24, color:C.teal, fontWeight:600, display:'flex', alignItems:'center', gap:6}}>
-            View Full Project <ArrowRight size={16}/>
-          </div>
+          <span style={{color:C.teal,fontWeight:700,fontSize:13,display:'flex',alignItems:'center',gap:7}}>Explore project <ArrowRight size={15}/></span>
         </div>
       </div>
     ))}
@@ -1250,130 +1335,71 @@ function WorkPage({ setPage }) {
 {/* ====================== RESEARCH - EVERYTHING ELSE ====================== */}
 <div>
   <div style={{display:'flex', alignItems:'center', gap:12, marginBottom:32}}>
-    <h3 style={{fontFamily:"'Playfair Display',serif", fontSize:26, color:C.textDark, margin:0}}>Research & Other Work</h3>
+    <h3 style={{fontFamily:"'Playfair Display',serif", fontSize:26, color:C.textDark, margin:0}}>{filter==='Web'?'More website work':filter==='Data'?'Data projects':filter==='Research'?'Research work':'Other projects'}</h3>
   </div>
 
-  <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(310px, 1fr))', gap:24}}>
-    {projects
-      .filter(p => p.title !== 'Web Development Portfolio')
+  <div className="work-card-grid" style={{display:'grid',gap:22}}>
+    {visibleProjects
       .map((p, i) => (
-        <div key={i} className="card-hover"
-          onClick={() => p.title === 'Web Development Portfolio' && setWebModal(true)}
+        <article key={p.title} className="card-hover"
           style={{
             borderRadius:20,
             overflow:'hidden',
             border:`1px solid ${C.border}`,
             background:C.bgCard,
             boxShadow:C.shadow,
-            cursor: p.title === 'Web Development Portfolio' ? 'pointer' : 'default'
           }}>
-          {/* Keep your original card content here */}
-          <div style={{position:'relative', aspectRatio:'16/9', overflow:'hidden'}}>
-            <img src={p.image} alt={p.title} style={{width:'100%', height:'100%', objectFit:'cover', transition:'transform 0.5s'}}
-              onMouseEnter={e=>e.target.style.transform='scale(1.06)'} 
-              onMouseLeave={e=>e.target.style.transform='scale(1)'}/>
-            <div style={{position:'absolute', inset:0, background:'linear-gradient(to top,rgba(40,15,5,0.75),transparent 55%)'}}/>
-            <div style={{position:'absolute', top:12, left:12, display:'flex', gap:7}}>
-              <span style={{padding:'3px 10px', borderRadius:12, background:catBg[p.category], border:`1px solid ${catColor[p.category]}30`, color:catColor[p.category], fontSize:10, fontFamily:"'DM Sans',sans-serif", fontWeight:600, letterSpacing:'0.06em', textTransform:'uppercase'}}>{p.category}</span>
-              <span style={{padding:'3px 10px', borderRadius:12, background:'rgba(0,0,0,0.35)', color:'rgba(255,255,255,0.7)', fontSize:10, fontFamily:"'DM Sans',sans-serif", backdropFilter:'blur(4px)'}}>{p.year}</span>
+          <div style={{position:'relative',aspectRatio:'16/10',overflow:'hidden',background:C.bgAlt}}>
+            <img src={p.image} alt={`${p.title} preview`} loading="lazy" decoding="async" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
+            <div style={{position:'absolute',top:14,left:14,display:'flex',gap:7,flexWrap:'wrap'}}>
+              <span style={{padding:'6px 9px',borderRadius:999,background:'rgba(41,39,34,.86)',color:'#f8f6f0',font:'600 10px "DM Sans",sans-serif',textTransform:'uppercase',letterSpacing:'.06em'}}>{p.category==='Web'?'Website':p.category==='Data'?'Data & systems':'Research'}</span>
+              <span style={{padding:'6px 9px',borderRadius:999,background:'rgba(248,246,240,.92)',color:C.textMid,font:'600 10px "DM Sans",sans-serif'}}>{p.year}</span>
             </div>
           </div>
-          <div style={{padding:'20px 22px'}}>
-            <h3 style={{fontFamily:"'Playfair Display',serif", color:C.textDark, fontSize:17, marginBottom:7, lineHeight:1.3}}>{p.title}</h3>
-            <p style={{color:C.textDim, fontSize:13, lineHeight:1.65, marginBottom:14, fontFamily:"'DM Sans',sans-serif"}}>{p.desc}</p>
-            <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:8}}>
-              <div style={{display:'flex', flexWrap:'wrap', gap:5}}>
-                {p.technologies.slice(0,3).map((t,j) => (
-                  <span key={j} style={{padding:'2px 9px', borderRadius:12, background:C.tealSoft, border:`1px solid ${C.tealBorder}`, color:C.teal, fontSize:10, fontFamily:"'DM Sans',sans-serif", fontWeight:500}}>{t}</span>
-                ))}
-              </div>
-              {p.link !== '#' && (
-                <a href={p.link} target="_blank" rel="noopener noreferrer" style={{color:C.textDim, textDecoration:'none', transition:'color 0.2s'}}
-                  onMouseEnter={e=>e.currentTarget.style.color=C.teal} 
-                  onMouseLeave={e=>e.currentTarget.style.color=C.textDim}>
-                  <ExternalLink size={15}/>
-                </a>
-              )}
+          <div style={{padding:'22px 24px 24px'}}>
+            <p style={{color:C.teal,fontSize:10,fontWeight:700,letterSpacing:'.09em',textTransform:'uppercase',marginBottom:8}}>{p.type}</p>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:21,marginBottom:9,lineHeight:1.25}}>{p.title}</h3>
+            <p style={{color:C.textDim,fontSize:13.5,lineHeight:1.7,marginBottom:16}}>{p.desc}</p>
+            <div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:18}}>
+              {p.technologies.slice(0,3).map(t=><span key={t} style={{padding:'5px 8px',borderRadius:7,background:C.bgAlt,color:C.textMid,fontSize:10,fontWeight:600}}>{t}</span>)}
+            </div>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
+              <button type="button" onClick={()=>setSelectedProject(p)} style={{display:'inline-flex',alignItems:'center',gap:6,padding:0,border:0,background:'none',color:C.teal,cursor:'pointer',fontSize:12.5,fontWeight:700}}>Project details <ArrowRight size={14}/></button>
+              {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${p.title}`} style={{display:'inline-flex',alignItems:'center',gap:5,color:C.textMid,textDecoration:'none',fontSize:12,fontWeight:600}}>Visit <ExternalLink size={13}/></a>}
             </div>
           </div>
-        </div>
+        </article>
       ))}
   </div>
 </div>
-        {/* Experience */}
-        <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:52, marginTop:80}}>
-          <div style={{width:44,height:44,borderRadius:12,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,display:'flex',alignItems:'center',justifyContent:'center'}}><Briefcase size={19} color={C.teal}/></div>
-          <div>
-            <p style={{color:C.teal,fontSize:11,letterSpacing:'0.16em',textTransform:'uppercase',margin:'0 0 2px',fontFamily:"'DM Sans',sans-serif",fontWeight:600}}>Career</p>
-            <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:32,color:C.textDark,margin:0}}>Work Experience</h2>
+        <section style={{marginTop:72,padding:'clamp(28px,5vw,52px)',borderRadius:22,background:C.bgDeep,color:C.cream,position:'relative',overflow:'hidden'}}>
+          <Orbs variant="dark"/>
+          <div style={{position:'relative',zIndex:1,display:'flex',justifyContent:'space-between',alignItems:'center',gap:24,flexWrap:'wrap'}}>
+            <div>
+              <p style={{color:'#b8c8bd',fontSize:11,fontWeight:700,letterSpacing:'.13em',textTransform:'uppercase',marginBottom:10}}>Have a project in mind?</p>
+              <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(27px,4vw,40px)',lineHeight:1.15,maxWidth:650}}>Let’s make your next digital step a practical one.</h2>
+            </div>
+            <button className="teal-btn" onClick={()=>setPage('contact')} style={{padding:'15px 22px',borderRadius:11,flexShrink:0}}>Start a project <ArrowRight size={15}/></button>
           </div>
-        </div>
+        </section>
+      </main>
 
-        <div style={{position:'relative',marginBottom:100}}>
-          <div style={{position:'absolute',left:21,top:8,bottom:8,width:2,background:`linear-gradient(to bottom,${C.teal},rgba(45,180,148,0.04))`,borderRadius:2}}/>
-          {experiences.map((exp,i) => (
-            <div key={i} style={{paddingLeft:64,paddingBottom: i<experiences.length-1 ? 48 : 0,position:'relative'}}>
-              <div style={{position:'absolute',left:13,top:6,width:18,height:18,borderRadius:'50%',background:C.teal,border:`3px solid ${C.bg}`,boxShadow:`0 0 0 3px ${C.tealBorder},0 4px 12px rgba(45,180,148,0.3)`,zIndex:1}}/>
-              <div className="card-hover" style={{background:C.bgCard,border:`1px solid ${C.border}`,borderRadius:16,padding:'26px 30px',boxShadow:C.shadow}}>
-                <div style={{display:'flex',flexWrap:'wrap',justifyContent:'space-between',gap:12,marginBottom:10}}>
-                  <div>
-                    <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:18,margin:'0 0 3px'}}>{exp.role}</h3>
-                    <p style={{color:C.teal,fontSize:13,margin:0,fontFamily:"'DM Sans',sans-serif",fontWeight:500}}>{exp.company}</p>
-                  </div>
-                  <div style={{display:'flex',alignItems:'center',gap:6,padding:'5px 13px',borderRadius:20,background:C.bgAlt,border:`1px solid ${C.border}`,alignSelf:'flex-start'}}>
-                    <Calendar size={11} color={C.textDim}/>
-                    <span style={{color:C.textDim,fontSize:11,fontFamily:"'DM Sans',sans-serif"}}>{exp.date}</span>
-                  </div>
-                </div>
-                <ul style={{margin:'14px 0 0',padding:'0 0 0 16px',display:'flex',flexDirection:'column',gap:7}}>
-                  {exp.bullets.map((b,j) => <li key={j} style={{color:C.textDim,fontSize:13,lineHeight:1.75,fontFamily:"'DM Sans',sans-serif"}}>{b}</li>)}
-                </ul>
+      {selectedProject && (
+        <div className="work-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedProject(null);}} style={{position:'fixed',inset:0,zIndex:500,background:'rgba(28,27,23,.68)',backdropFilter:'blur(8px)',display:'grid',placeItems:'center',padding:20}}>
+          <section className="work-modal-panel" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" style={{background:C.bgCard,maxWidth:740,width:'100%',maxHeight:'90vh',overflowY:'auto',borderRadius:20,boxShadow:C.shadowLg,position:'relative'}}>
+            <button ref={closeButtonRef} type="button" aria-label="Close project details" onClick={()=>setSelectedProject(null)} style={{position:'absolute',right:14,top:14,zIndex:1,width:40,height:40,border:0,borderRadius:12,background:'rgba(252,251,248,.94)',color:C.textDark,cursor:'pointer',display:'grid',placeItems:'center'}}><X size={18}/></button>
+            <img src={selectedProject.image} alt={`${selectedProject.title} project preview`} style={{display:'block',width:'100%',maxHeight:340,objectFit:'cover',objectPosition:'top',borderRadius:'20px 20px 0 0'}}/>
+            <div style={{padding:'clamp(22px,5vw,38px)'}}>
+              <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'.1em',textTransform:'uppercase',marginBottom:10}}>{selectedProject.type} · {selectedProject.year}</p>
+              <h2 id="project-modal-title" style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(25px,4vw,36px)',color:C.textDark,marginBottom:14}}>{selectedProject.title}</h2>
+              <p style={{color:C.textDim,fontSize:14.5,lineHeight:1.75,marginBottom:22}}>{selectedProject.desc}</p>
+              <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:24}}>{selectedProject.technologies.map(t=><span key={t} style={{padding:'6px 10px',borderRadius:8,background:C.bgAlt,color:C.textMid,fontSize:11,fontWeight:600}}>{t}</span>)}</div>
+              <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+                {selectedProject.link && <a className="teal-btn" href={selectedProject.link} target="_blank" rel="noopener noreferrer" style={{padding:'12px 17px',borderRadius:10,textDecoration:'none'}}>View project <ExternalLink size={14}/></a>}
+                <button className="ghost-btn" onClick={()=>{setSelectedProject(null);setPage('contact');}} style={{padding:'12px 17px',borderRadius:10}}>Discuss a similar project <ArrowRight size={14}/></button>
               </div>
             </div>
-          ))}
-        </div>
-
-      </div>
-
-      {/* Web Projects Modal */}
-      {webModal && (
-        <div style={{position:'fixed',inset:0,background:'rgba(40,15,5,0.6)',backdropFilter:'blur(10px)',zIndex:500,display:'flex',alignItems:'center',justifyContent:'center',padding:24}}>
-          <div style={{background:'#fff',borderRadius:20,maxWidth:880,width:'100%',maxHeight:'92vh',overflowY:'auto',border:`1px solid ${C.border}`,boxShadow:C.shadowLg}}>
-            <div style={{position:'sticky',top:0,background:'#fff',padding:'20px 28px',borderBottom:`1px solid ${C.border}`,display:'flex',justifyContent:'space-between',alignItems:'center',borderRadius:'20px 20px 0 0'}}>
-              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:22,margin:0}}>Web Development Portfolio</h3>
-              <button onClick={()=>setWebModal(false)} style={{background:C.bgAlt,border:`1px solid ${C.border}`,borderRadius:10,padding:'7px 9px',cursor:'pointer',color:C.textDim,display:'flex'}}><X size={17}/></button>
-            </div>
-            <div style={{padding:28,display:'grid',gap:20}}>
-              {webProjectsFull.map((p,i) => (
-                <div key={i} className="card-hover" style={{borderRadius:14,overflow:'hidden',border:`1px solid ${C.border}`,background:C.bgCardWarm,boxShadow:C.shadow}}>
-                  <div style={{position:'relative',aspectRatio:'16/7'}}>
-                    <img src={p.image} alt={p.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
-                    <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(40,15,5,0.7),transparent)',display:'flex',alignItems:'flex-end',padding:18}}>
-                      <div>
-                        <h4 style={{fontFamily:"'Playfair Display',serif",color:'#fff',marginBottom:4,fontSize:17}}>{p.title}</h4>
-                        <p style={{color:'rgba(255,255,255,0.7)',fontSize:12,margin:0}}>{p.description}</p>
-                      </div>
-                    </div>
-                    {p.badge && <span style={{position:'absolute',top:12,left:12,padding:'3px 10px',borderRadius:12,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,color:C.teal,fontSize:10,fontFamily:"'DM Sans',sans-serif",fontWeight:600,backdropFilter:'blur(4px)'}}>{p.badge}</span>}
-                  </div>
-                  <div style={{padding:'14px 18px',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
-                    <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                      {p.technologies.map((t,j) => <span key={j} style={{padding:'3px 10px',background:C.tealSoft,border:`1px solid ${C.tealBorder}`,borderRadius:12,color:C.teal,fontSize:11,fontFamily:"'DM Sans',sans-serif",fontWeight:500}}>{t}</span>)}
-                    </div>
-                    {p.isInternal ? (
-                      <button onClick={()=>{setWebModal(false);setPage(p.internalPage);}} style={{display:'flex',alignItems:'center',gap:5,color:C.teal,fontSize:13,fontFamily:"'DM Sans',sans-serif",background:'none',border:'none',cursor:'pointer',fontWeight:500}}>
-                        Open {p.title} <ArrowRight size={13}/>
-                      </button>
-                    ) : (
-                      <a href={p.link} target="_blank" rel="noopener noreferrer" style={{display:'flex',alignItems:'center',gap:5,color:C.teal,fontSize:13,textDecoration:'none',fontFamily:"'DM Sans',sans-serif",fontWeight:500}}>
-                        Visit <ExternalLink size={13}/>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          </section>
         </div>
       )}
     </div>
@@ -1615,28 +1641,6 @@ function ContactPage() {
     </div>
   );
 }
-
-// ─── WEB PROJECTS DATA (modal) ─────────────────────────────────────────────
-const webProjectsFull = [
-  {
-    title:'Coaching',
-    description:'Kariuki Socials helps businesses show up online in a way that feels real, clear, and connected to their audience.',
-    image:'kariukisocial.png',
-    technologies:['React','Tag Filtering','Full Article Reader','Dark Hero'],
-    link:'http://www.jackiekariuki.ca',
-    badge:'Website Project',
-    isInternal:false,
-  },
-  {
-    title:'Kaloga Drywall',
-    description:'Kaloga Drywall provides expert drywall installation and finishing services, delivering clean, durable, and high-quality interior construction solutions.',
-    image:'kaloga.png',
-    technologies:['HTML','CSS','JavaScript','Responsive Design'],
-    link:'http://www.kalogadrywall.com',
-    badge:'Live Site',
-    isInternal:false,
-  },
-];
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // ROOT
