@@ -1550,8 +1550,8 @@ function ContactPage() {
                 <label style={lbl}>Type of service required <span style={{color:C.teal}}> *</span></label>
                 <select 
                   required
-                  value={form.service} 
-                  onChange={e => setForm({...form, service: e.target.value})} 
+                  value={form.service}
+                  onChange={e => setForm({...form, service: e.target.value})}
                   style={{...inp}}
                 >
                   <option value="">Select an option…</option>
