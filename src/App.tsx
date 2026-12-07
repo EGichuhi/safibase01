@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   Github, Linkedin, Mail, ExternalLink, ChevronDown, X, ArrowRight,
-  Briefcase, Code2, Send, MapPin, Calendar, ShoppingCart,
-  Star, Plus, Minus, CheckCircle, Cpu, Layers,
-  ChevronRight, BookOpen, Zap, BarChart2, Globe, Download
+  Briefcase, Code2, Send, MapPin, Calendar,
+  Plus, CheckCircle, Layers,
+  ChevronRight, Zap, BarChart2, Globe, Menu
 } from 'lucide-react';
 
 // ─── BRIGHT WARM PALETTE ─────────────────────────────────────────────────────
@@ -81,33 +81,35 @@ const GS = `
     transition:all .22s ease;display:inline-flex;align-items:center;gap:8px;
   }
   .ghost-btn:hover{border-color:${C.teal};color:${C.teal};transform:translateY(-1px);}
+  .menu-button{display:none;}
+  .nav-links{display:flex;gap:32px;align-items:center;}
+  .hero-inner{padding:120px 48px 100px;}
+  .section-inner{padding-left:48px!important;padding-right:48px!important;}
+  .service-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+  .audience-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+  .process-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  .project-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+  .intro-grid{grid-template-columns:1fr 1fr!important;}
+  .footer-grid{grid-template-columns:1.5fr 0.7fr 0.9fr 1fr!important;}
+  @media (max-width: 760px){
+    nav{padding:14px 20px!important;}
+    .nav-links{
+      display:${'none'};
+      position:absolute;top:64px;left:16px;right:16px;
+      flex-direction:column;gap:0;align-items:stretch;
+      padding:10px;background:${C.bgCard};border:1px solid ${C.border};
+      border-radius:14px;box-shadow:${C.shadowLg};
+    }
+    .nav-links.open{display:flex;}
+    .nav-links button{color:${C.textMid}!important;text-align:left;padding:12px 14px!important;}
+    .menu-button{display:flex!important;}
+    .hero-inner{padding:104px 20px 72px!important;}
+    .section-inner{padding-left:20px!important;padding-right:20px!important;}
+    .service-grid,.audience-grid,.process-grid,.project-grid{grid-template-columns:1fr!important;}
+    .intro-grid{grid-template-columns:1fr!important;}
+    .footer-grid{grid-template-columns:1fr 1fr!important;}
+  }
 `;
-
-// ─── ANIMATED COUNTER ────────────────────────────────────────────────────────
-function AnimCounter({ target, suffix = '', duration = 1800 }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const started = useRef(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !started.current) {
-        started.current = true;
-        const num = parseFloat(target);
-        const steps = 50;
-        const inc = num / steps;
-        let cur = 0;
-        const iv = setInterval(() => {
-          cur += inc;
-          if (cur >= num) { setCount(num); clearInterval(iv); }
-          else setCount(Math.floor(cur * 10) / 10);
-        }, duration / steps);
-      }
-    }, { threshold: 0.5 });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [target, duration]);
-  return <span ref={ref}>{count}{suffix}</span>;
-}
 
 // ─── FLOATING ORBS (decorative bg element) ───────────────────────────────────
 function Orbs({ variant = 'light' }) {
@@ -168,6 +170,7 @@ function ProgressBar() {
 // ─── NAV ─────────────────────────────────────────────────────────────────────
 function Nav({ page, setPage, cartCount = 0 }) {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 50);
     window.addEventListener('scroll', fn);
@@ -176,10 +179,20 @@ function Nav({ page, setPage, cartCount = 0 }) {
 
   const navLinks = [
     { id:'home', label:'Home' },
-    { id:'about', label:'about' },
-    { id:'work', label:'Work & Projects' },
+    { id:'services', label:'Services' },
+    { id:'work', label:'Our Work' },
+    { id:'about', label:'About' },
     { id:'contact', label:'Contact' },
   ];
+  const navigate = (id:string) => {
+    setMenuOpen(false);
+    if (id === 'services') {
+      setPage('home');
+      window.setTimeout(() => document.getElementById('services')?.scrollIntoView({behavior:'smooth'}), 50);
+    } else {
+      setPage(id);
+    }
+  };
 
   return (
     <nav style={{
@@ -200,9 +213,15 @@ function Nav({ page, setPage, cartCount = 0 }) {
         fontWeight:700,
       }}>SafiBase</button>
 
-      <div style={{display:'flex',gap:32,alignItems:'center'}}>
+      <button className="menu-button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)} style={{
+        alignItems:'center',justifyContent:'center',width:40,height:40,borderRadius:10,
+        background:scrolled ? C.bgAlt : 'rgba(255,255,255,0.08)',
+        border:`1px solid ${scrolled ? C.border : 'rgba(255,255,255,0.15)'}`,
+        color:scrolled ? C.textDark : '#fff',cursor:'pointer'
+      }}><Menu size={20}/></button>
+      <div className={`nav-links${menuOpen ? ' open' : ''}`}>
         {navLinks.map(l => (
-          <button key={l.id} onClick={()=>setPage(l.id)} style={{
+          <button key={l.id} onClick={()=>navigate(l.id)} style={{
             background:'none',border:'none',cursor:'pointer',
             color: page===l.id ? C.teal : (scrolled ? C.textMid : 'rgba(255,255,255,0.8)'),
             fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',
@@ -212,6 +231,7 @@ function Nav({ page, setPage, cartCount = 0 }) {
             paddingBottom:3,
           }}>{l.label}</button>
         ))}
+        <button className="teal-btn" onClick={()=>navigate('contact')} style={{padding:'11px 18px',borderRadius:10,fontSize:12}}>Start a Project <ArrowRight size={13}/></button>
       </div>
     </nav>
   );
@@ -220,13 +240,28 @@ function Nav({ page, setPage, cartCount = 0 }) {
 // ─── FOOTER ──────────────────────────────────────────────────────────────────
 function Footer({ setPage }) {
   return (
-    <footer style={{background:C.bgDeep,padding:'48px',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:20,position:'relative',overflow:'hidden'}}>
+    <footer style={{background:C.bgDeep,padding:'64px 48px 28px',position:'relative',overflow:'hidden'}}>
       <Orbs variant="dark"/>
-      <div style={{position:'relative',zIndex:1}}>
-        <button onClick={()=>setPage('home')} style={{background:'none',border:'none',cursor:'pointer',fontFamily:"'Playfair Display',serif",fontSize:22,color:'#fff',fontWeight:700,display:'block',marginBottom:6}}>SafiBase</button>
-        <p style={{color:'rgba(255,255,255,0.4)',fontSize:12,fontFamily:"'DM Sans',sans-serif"}}>© {new Date().getFullYear()} Eunice Gichuhi · All rights reserved.</p>
-      </div>
-      <div style={{position:'relative',zIndex:1,display:'flex',gap:10}}>
+      <div style={{maxWidth:1250,margin:'0 auto',position:'relative',zIndex:1}}>
+        <div className="footer-grid" style={{display:'grid',gap:40,paddingBottom:44}}>
+          <div>
+            <button onClick={()=>setPage('home')} style={{background:'none',border:'none',cursor:'pointer',fontFamily:"'Playfair Display',serif",fontSize:24,color:'#fff',fontWeight:700,display:'block',marginBottom:12}}>SafiBase</button>
+            <p style={{color:'rgba(255,255,255,0.48)',fontSize:13,lineHeight:1.75,maxWidth:300}}>Digital solutions built around small businesses in Toronto and the GTA.</p>
+          </div>
+          <div>
+            <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Explore</p>
+            {[
+              ['Home','home'],['Our Work','work'],['About','about'],['Contact','contact']
+            ].map(([label,id])=><button key={id} onClick={()=>setPage(id)} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif"}}>{label}</button>)}
+          </div>
+          <div>
+            <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Services</p>
+            {['Business Websites','Business Automation','Digital Business Systems'].map(label=><button key={label} onClick={()=>setPage('home')} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif",textAlign:'left'}}>{label}</button>)}
+          </div>
+          <div>
+            <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Contact</p>
+            <a href="mailto:eunice.gwanja@gmail.com" style={{color:'rgba(255,255,255,0.58)',fontSize:13,textDecoration:'none'}}>eunice.gwanja@gmail.com</a>
+            <div style={{display:'flex',gap:10,marginTop:18}}>
         {[
           {href:'https://github.com/EGichuhi',icon:<Github size={15}/>},
           {href:'https://www.linkedin.com/in/eunicegichuhi/',icon:<Linkedin size={15}/>},
@@ -238,6 +273,16 @@ function Footer({ setPage }) {
             onMouseLeave={e=>{e.currentTarget.style.color='rgba(255,255,255,0.5)';e.currentTarget.style.borderColor='rgba(255,255,255,0.12)';e.currentTarget.style.background='rgba(255,255,255,0.07)';}}
           >{s.icon}</a>
         ))}
+            </div>
+          </div>
+        </div>
+        <div style={{borderTop:'1px solid rgba(255,255,255,0.1)',paddingTop:22,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+          <p style={{color:'rgba(255,255,255,0.38)',fontSize:12}}>© {new Date().getFullYear()} SafiBase. All rights reserved.</p>
+          <div style={{display:'flex',gap:18}}>
+            <button onClick={()=>setPage('contact')} style={{background:'none',border:'none',color:'rgba(255,255,255,0.48)',cursor:'pointer',fontSize:12}}>Privacy Policy</button>
+            <button onClick={()=>setPage('contact')} style={{background:'none',border:'none',color:'rgba(255,255,255,0.48)',cursor:'pointer',fontSize:12}}>Terms & Conditions</button>
+          </div>
+        </div>
       </div>
     </footer>
   );
@@ -304,30 +349,16 @@ function HomePage({ setPage }) {
   }, []);
 
   const services = [
-    { icon:<Layers size={20}/>, title:'CRM Systems', desc:'Custom pipelines that track every lead, client, and deal — no more spreadsheet chaos.', color:C.teal },
-    { icon:<Zap size={20}/>, title:'Automation', desc:'Trigger-based workflows that run 24/7, eliminating repetitive manual tasks.', color:'#e8a030' },
-    { icon:<BarChart2 size={20}/>, title:'Dashboards', desc:'Real-time visibility into your KPIs, revenue, and operations in one clean view.', color:'#c084e8' },
-    { icon:<Globe size={20}/>, title:'Business Websites', desc:'Fast, modern sites built to convert visitors into clients and reflect your brand.', color:C.cognac },
-  ];
-
-  const stats = [
-    { val:'80', suffix:'%', label:'Reduction in admin', sub:'avg. across clients' },
-    { val:'3',  suffix:'×', label:'Faster onboarding',  sub:'automated intake flows' },
-    { val:'48', suffix:'h', label:'First system live',   sub:'kickoff to deployed' },
-    { val:'10', suffix:'+', label:'Clients & projects',  sub:'and counting' },
+    { icon:<Globe size={20}/>, title:'Make your first impression count.', label:'Business Websites', desc:'Professional websites, landing pages and redesigns that communicate your value and make the next step easy.', items:['Website design and development','Landing pages and redesigns','Mobile-responsive experiences','Contact and inquiry forms'], color:C.cognac },
+    { icon:<Zap size={20}/>, title:'Spend less time on repetitive work.', label:'Business Automation', desc:'Practical workflows that reduce manual tasks, organize inquiries and keep everyday activities moving.', items:['Customer inquiry workflows','Booking and appointment processes','Automated notifications','Form and database integrations'], color:C.teal },
+    { icon:<Layers size={20}/>, title:'Bring your business information together.', label:'Digital Business Systems', desc:'Simple CRM solutions, dashboards and customer tracking systems tailored to everyday operations.', items:['Customer and lead tracking','Business dashboards','Inventory and data organization','Custom reporting systems'], color:'#7c5fe8' },
   ];
 
   const process = [
-    { n:'01', title:'Discovery', desc:'We map your operations and find exactly where time and money are leaking.' },
-    { n:'02', title:'Design',    desc:'I design a tailored system — CRM, automation, or dashboard — around your real workflow.' },
-    { n:'03', title:'Build',     desc:'Built, tested, and refined with your team before anything goes live.' },
-    { n:'04', title:'Launch',    desc:'Fully documented system, live on day one, with support to grow as you do.' },
-  ];
-
-  const testimonials = [
-    { name:'Marcus O.',  role:'Founder, Construction Co.', quote:'Eunice built us a CRM that replaced 3 spreadsheets and saved hours every week. Night and day difference.' },
-    { name:'Priya S.',   role:'Director, Consulting Firm',  quote:'Proposals that used to take a full day now auto-generate in minutes. Absolutely transformed our ops.' },
-    { name:'James K.',   role:'CEO, Logistics Startup',    quote:'The dashboard alone changed how we make decisions every morning. Clean, fast, exactly right.' },
+    { n:'01', title:'Discover', desc:'Tell us about your business, your goals and what you need help with.' },
+    { n:'02', title:'Plan',     desc:'We define the project scope, recommended approach, deliverables and timeline.' },
+    { n:'03', title:'Build',    desc:'We design, develop and refine your solution with your feedback along the way.' },
+    { n:'04', title:'Launch',   desc:'We prepare the project for launch and provide the agreed handover and support.' },
   ];
 
   return (
@@ -343,53 +374,30 @@ function HomePage({ setPage }) {
         <div style={{position:'absolute',width:700,height:700,borderRadius:'50%',border:'1px solid rgba(45,180,148,0.08)',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:0,animation:'spinSlow 30s linear infinite'}}/>
         <div style={{position:'absolute',width:500,height:500,borderRadius:'50%',border:'1px solid rgba(196,98,45,0.08)',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:0,animation:'spinSlow 20s linear infinite reverse'}}/>
 
-        <div style={{position:'relative',zIndex:2,maxWidth:1100,margin:'0 auto',padding:'120px 48px 100px',textAlign:'center'}}>
+        <div className="hero-inner" style={{position:'relative',zIndex:2,maxWidth:1100,margin:'0 auto',textAlign:'center'}}>
           {/* Badge */}
           <div style={{display:'inline-flex',alignItems:'center',gap:8,padding:'8px 22px',borderRadius:40,border:'1px solid rgba(45,180,148,0.3)',background:'rgba(45,180,148,0.1)',backdropFilter:'blur(10px)',marginBottom:36,animation:'fadeUp .6s ease both'}}>
             <div style={{width:7,height:7,borderRadius:'50%',background:C.teal,boxShadow:`0 0 10px ${C.teal}`,animation:'pulse 2s infinite'}}/>
-            <span style={{color:'rgba(255,255,255,0.9)',fontSize:12,letterSpacing:'0.18em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:500}}>Safibase</span>
+            <span style={{color:'rgba(255,255,255,0.9)',fontSize:12,letterSpacing:'0.18em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:500}}>Digital Solutions Studio · Toronto & GTA</span>
           </div>
 
           <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(44px,7.5vw,88px)',lineHeight:1.05,color:'#fff',marginBottom:28,letterSpacing:'-0.025em',animation:'fadeUp .65s .1s ease both'}}>
-            Build systems that help
-            <span style={{display:'block',background:'linear-gradient(135deg,#2db494 0%,#6ee8cc 50%,#2db494 100%)',backgroundSize:'200% 200%',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',animation:'gradMove 4s ease infinite'}}>
-              businesses grow.
-            </span>
+            Your business deserves a better digital presence.
           </h1>
 
           <p style={{color:'rgba(255,255,255,0.6)',fontSize:'clamp(16px,2vw,20px)',maxWidth:640,margin:'0 auto 44px',lineHeight:1.8,fontFamily:"'DM Sans',sans-serif",animation:'fadeUp .65s .2s ease both'}}>
-            I design CRM systems, automations, dashboards, and websites for service businesses —
-            helping founders save time, organize operations, and scale with clarity.
+            We design professional websites and practical digital systems that help businesses attract customers, simplify everyday operations and grow.
           </p>
 
           <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap',marginBottom:56,animation:'fadeUp .65s .3s ease both'}}>
             <button className="teal-btn" onClick={()=>setPage('contact')} style={{padding:'15px 34px',borderRadius:12,fontSize:15}}>
-              Book a Discovery Call <ArrowRight size={16}/>
+              Start a Project <ArrowRight size={16}/>
             </button>
-            <button className="ghost-btn" onClick={()=>setPage('work')} style={{padding:'15px 34px',borderRadius:12,fontSize:15,color:'rgba(255,255,255,0.8)',border:'1.5px solid rgba(255,255,255,0.2)'}}>
-              View My Work
+            <button className="ghost-btn" onClick={()=>document.getElementById('services')?.scrollIntoView({behavior:'smooth'})} style={{padding:'15px 34px',borderRadius:12,fontSize:15,color:'rgba(255,255,255,0.8)',border:'1.5px solid rgba(255,255,255,0.2)'}}>
+              Explore Our Services
             </button>
           </div>
 
-          {/* Tool pills */}
-          <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:10,marginBottom:60,animation:'fadeUp .65s .4s ease both'}}>
-            {['Airtable','Make','Supabase','Lovable','GitHub','Automation','CRM','Dashboards'].map(t => (
-              <span key={t} style={{padding:'6px 16px',borderRadius:20,background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',color:'rgba(255,255,255,0.55)',fontSize:12,fontFamily:"'DM Sans',sans-serif",backdropFilter:'blur(6px)'}}>{t}</span>
-            ))}
-          </div>
-
-          {/* Stats */}
-          <div style={{display:'inline-grid',gridTemplateColumns:'repeat(4,1fr)',gap:0,borderRadius:16,overflow:'hidden',border:'1px solid rgba(255,255,255,0.08)',background:'rgba(255,255,255,0.04)',backdropFilter:'blur(16px)',animation:'fadeUp .65s .5s ease both'}}>
-            {stats.map((s,i) => (
-              <div key={i} style={{padding:'24px 28px',textAlign:'center',borderRight:i<stats.length-1?'1px solid rgba(255,255,255,0.07)':'none'}}>
-                <div style={{fontFamily:"'Playfair Display',serif",fontSize:32,color:C.teal,lineHeight:1,fontWeight:700}}>
-                  <AnimCounter target={s.val} suffix={s.suffix}/>
-                </div>
-                <div style={{color:'rgba(255,255,255,0.75)',fontSize:12,marginTop:6,fontFamily:"'DM Sans',sans-serif",fontWeight:500}}>{s.label}</div>
-                <div style={{color:'rgba(255,255,255,0.3)',fontSize:10,marginTop:3,fontFamily:"'DM Sans',sans-serif"}}>{s.sub}</div>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* Scroll indicator */}
@@ -401,23 +409,59 @@ function HomePage({ setPage }) {
         </div>
       </section>
 
+{/* ── INTRODUCTION ── */}
+<section style={{padding:'110px 0',background:C.bg,position:'relative',overflow:'hidden'}}>
+  <Orbs/>
+  <div className="section-inner intro-grid" style={{maxWidth:1250,margin:'0 auto',position:'relative',zIndex:1,display:'grid',gap:70,alignItems:'center'}}>
+    <div>
+      <span style={{display:'inline-block',padding:'6px 20px',borderRadius:20,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,color:C.teal,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>A Better Way to Build</span>
+      <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(34px,5vw,54px)',color:C.textDark,lineHeight:1.12,marginBottom:22}}>Your business has enough to manage. Your digital tools should make things easier.</h2>
+      <p style={{color:C.textDim,fontSize:16,lineHeight:1.82,maxWidth:580}}>Running a business involves managing customers, responding to inquiries, organizing information and keeping operations moving. SafiBase brings design and technology together to create practical solutions that help businesses work more efficiently and present themselves professionally.</p>
+      <button className="ghost-btn" onClick={()=>setPage('about')} style={{marginTop:28,padding:'13px 22px',borderRadius:10}}>Discover SafiBase <ArrowRight size={14}/></button>
+    </div>
+    <div style={{position:'relative',minHeight:390}}>
+      <div style={{position:'absolute',inset:'20px 0 0 30px',borderRadius:24,border:`1px solid ${C.borderMed}`,background:C.bgAlt,transform:'rotate(2deg)'}}/>
+      <div style={{position:'absolute',inset:'0 24px 28px 0',borderRadius:24,overflow:'hidden',border:`1px solid ${C.border}`,boxShadow:C.shadowLg,background:C.bgCard}}>
+        <div style={{height:44,padding:'0 16px',display:'flex',alignItems:'center',gap:7,borderBottom:`1px solid ${C.border}`,background:C.bgCardWarm}}>
+          {[C.cognac,C.teal,'#d4b66c'].map(c=> <span key={c} style={{width:8,height:8,borderRadius:'50%',background:c}}/>)}
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'135px 1fr',height:'calc(100% - 44px)'}}>
+          <div style={{borderRight:`1px solid ${C.border}`,padding:16,background:C.bgCardWarm}}>
+            {[44,72,58,82].map((w,i)=><div key={i} style={{width:w,height:8,borderRadius:8,background:i===0?C.teal:`rgba(100,50,20,0.12)`,marginBottom:18}}/>)}
+          </div>
+          <div style={{padding:22}}>
+            <div style={{height:12,width:'58%',borderRadius:8,background:C.textDark,marginBottom:10}}/>
+            <div style={{height:8,width:'82%',borderRadius:8,background:C.borderMed,marginBottom:28}}/>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10}}>
+              {[0,1,2].map(i=><div key={i} style={{height:94,borderRadius:12,border:`1px solid ${C.border}`,background:i===1?C.tealSoft:C.bgCardWarm,padding:12}}>
+                <div style={{width:28,height:28,borderRadius:8,background:i===1?C.teal:C.cognacSoft,marginBottom:14}}/>
+                <div style={{height:7,width:'70%',borderRadius:7,background:C.borderMed}}/>
+              </div>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
       {/* ── SERVICES ── */}
-<section style={{padding:'130px 0', background:C.bg, position:'relative', overflow:'hidden'}}>
+<section id="services" style={{padding:'130px 0', background:C.bg, position:'relative', overflow:'hidden'}}>
   <Orbs/>
   <GridTexture/>
   
-  <div style={{maxWidth:1250, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1}}>
+  <div className="section-inner" style={{maxWidth:1250, margin:'0 auto', position:'relative', zIndex:1}}>
     <div style={{textAlign:'center', marginBottom:80}}>
       <span style={{display:'inline-block', padding:'6px 20px', borderRadius:20, background:C.tealSoft, border:`1px solid ${C.tealBorder}`, color:C.teal, fontSize:11, letterSpacing:'0.14em', textTransform:'uppercase', fontFamily:"'DM Sans',sans-serif", fontWeight:600, marginBottom:16}}>
-        What I Build
+        Primary Services
       </span>
-      <h2 style={{fontFamily:"'Playfair Display',serif", fontSize:'clamp(32px,5vw,48px)', color:C.textDark, marginBottom:16}}>Services</h2>
+      <h2 style={{fontFamily:"'Playfair Display',serif", fontSize:'clamp(32px,5vw,48px)', color:C.textDark, marginBottom:16}}>Practical solutions for a stronger business</h2>
       <p style={{color:C.textMid, fontSize:16.5, maxWidth:560, margin:'0 auto', fontFamily:"'DM Sans',sans-serif", lineHeight:1.8}}>
-        End-to-end systems for businesses ready to stop winging it.
+        Choose the support you need, or tell us the outcome you want to improve.
       </p>
     </div>
 
-    <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(245px, 1fr))', gap:26}}>
+    <div className="service-grid" style={{display:'grid', gap:26}}>
       {services.map((s, i) => (
         <div key={i} className="card-hover" style={{
           padding:'42px 28px', 
@@ -434,8 +478,15 @@ function HomePage({ setPage }) {
             <div style={{width:62, height:62, borderRadius:16, background:`${s.color}12`, border:`2px solid ${s.color}25`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:30, marginBottom:26, color:s.color}}>
               {s.icon}
             </div>
+            <p style={{color:s.color,fontSize:10,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:9,fontFamily:"'DM Sans',sans-serif"}}>{s.label}</p>
             <h3 style={{fontFamily:"'Playfair Display',serif", color:C.textDark, fontSize:21.5, marginBottom:12}}>{s.title}</h3>
             <p style={{color:C.textDim, fontSize:14.5, lineHeight:1.78}}>{s.desc}</p>
+            <ul style={{listStyle:'none',display:'grid',gap:7,margin:'18px 0 0',padding:0}}>
+              {s.items.map(item=> <li key={item} style={{display:'flex',alignItems:'center',gap:7,color:C.textMid,fontSize:12.5,fontFamily:"'DM Sans',sans-serif"}}><CheckCircle size={12} color={C.teal}/>{item}</li>)}
+            </ul>
+            <button onClick={()=>setPage('contact')} style={{marginTop:22,padding:'10px 0',border:'none',background:'none',color:C.teal,cursor:'pointer',fontFamily:"'DM Sans',sans-serif",fontWeight:600,fontSize:13,display:'flex',alignItems:'center',gap:7}}>
+              Ask about this service <ArrowRight size={14}/>
+            </button>
           </div>
         </div>
       ))}
@@ -447,7 +498,7 @@ function HomePage({ setPage }) {
 <section style={{padding:'130px 0', background:C.bgAlt, position:'relative', overflow:'hidden'}}>
   <GridTexture/>
   
-  <div style={{maxWidth:1250, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1}}>
+  <div className="section-inner" style={{maxWidth:1250, margin:'0 auto', position:'relative', zIndex:1}}>
     <div style={{textAlign:'center', marginBottom:80}}>
       <span style={{display:'inline-block', padding:'6px 20px', borderRadius:20, background:C.cognacSoft, border:`1px solid ${C.cognac}30`, color:C.cognac, fontSize:11, letterSpacing:'0.14em', textTransform:'uppercase', fontFamily:"'DM Sans',sans-serif", fontWeight:600, marginBottom:16}}>
         How It Works
@@ -455,7 +506,7 @@ function HomePage({ setPage }) {
       <h2 style={{fontFamily:"'Playfair Display',serif", fontSize:'clamp(32px,5vw,48px)', color:C.textDark}}>The Process</h2>
     </div>
 
-    <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(245px, 1fr))', gap:26}}>
+    <div className="process-grid" style={{display:'grid', gap:26}}>
       {process.map((p, i) => (
         <div key={i} className="card-hover" style={{
           padding:'42px 28px', 
@@ -482,56 +533,117 @@ function HomePage({ setPage }) {
   </div>
 </section>
 
-{/* ── TESTIMONIALS ── */}
-<section style={{padding:'130px 0', background:C.bg, position:'relative', overflow:'hidden'}}>
+{/* ── WHO WE HELP ── */}
+<section style={{padding:'110px 0',background:C.bg,position:'relative',overflow:'hidden'}}>
   <Orbs/>
-  
-  <div style={{maxWidth:1250, margin:'0 auto', padding:'0 48px', position:'relative', zIndex:1}}>
-    <div style={{textAlign:'center', marginBottom:80}}>
-      <span style={{display:'inline-block', padding:'6px 20px', borderRadius:20, background:C.tealSoft, border:`1px solid ${C.tealBorder}`, color:C.teal, fontSize:11, letterSpacing:'0.14em', textTransform:'uppercase', fontFamily:"'DM Sans',sans-serif", fontWeight:600, marginBottom:16}}>
-        Client Feedback
-      </span>
-      <h2 style={{fontFamily:"'Playfair Display',serif", fontSize:'clamp(32px,5vw,48px)', color:C.textDark}}>What Clients Say</h2>
+  <div className="section-inner" style={{maxWidth:1250,margin:'0 auto',position:'relative',zIndex:1}}>
+    <div style={{textAlign:'center',marginBottom:48}}>
+      <span style={{display:'inline-block',padding:'6px 20px',borderRadius:20,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,color:C.teal,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>Who We Help</span>
+      <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(32px,5vw,48px)',color:C.textDark}}>Built for service businesses</h2>
     </div>
-
-    <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:28}}>
-      {testimonials.map((t, i) => (
-        <div key={i} className="card-hover" style={{
-          padding:'48px 38px', 
-          borderRadius:26, 
-          background:C.bgCard, 
-          border:`1px solid ${C.border}`, 
-          boxShadow:C.shadow,
-          position:'relative',
-          height: '100%'
-        }}>
-          <div style={{position:'absolute', top:24, right:32, fontSize:110, opacity:0.07, color:C.teal, lineHeight:1, fontFamily:"'Playfair Display',serif"}}>“</div>
-          
-          <div style={{display:'flex', gap:5, marginBottom:28}}>
-            {[...Array(5)].map((_, j) => <Star key={j} size={18} color={C.teal} fill={C.teal}/>)}
-          </div>
-
-          <p style={{color:C.textMid, fontSize:15.5, lineHeight:1.85, fontStyle:'italic', marginBottom:36}}>
-            "{t.quote}"
-          </p>
-
-          <div style={{display:'flex', alignItems:'center', gap:16}}>
-            <div style={{
-              width:52, height:52, borderRadius:'50%', 
-              background:`linear-gradient(135deg, ${C.teal}, ${C.cognac})`, 
-              display:'flex', alignItems:'center', justifyContent:'center', 
-              color:'#fff', fontSize:20, fontWeight:700, fontFamily:"'Playfair Display',serif"
-            }}>
-              {t.name[0]}
-            </div>
-            <div>
-              <div style={{fontWeight:600, color:C.textDark}}>{t.name}</div>
-              <div style={{color:C.textDim, fontSize:13.5}}>{t.role}</div>
-            </div>
-          </div>
+    <div className="audience-grid" style={{display:'grid',gap:14}}>
+      {[
+        ['Home & Cleaning','Make services easy to find, request and book.'],
+        ['Contractors','Present projects clearly and capture qualified inquiries.'],
+        ['Beauty & Personal Care','Support appointments, services and customer information.'],
+        ['Professional Services','Build trust and organize leads or consultations.'],
+        ['Startups & Entrepreneurs','Create a clear launch-ready digital foundation.'],
+        ['Retail & Small Business','Improve your online presence and everyday operations.']
+      ].map(([name,desc],i)=>(
+        <div key={name} style={{borderRadius:16,padding:'22px 16px',textAlign:'center',background:C.bgCard,border:`1px solid ${C.border}`,boxShadow:C.shadow}}>
+          <div style={{width:38,height:38,borderRadius:'50%',background:i%2?C.cognacSoft:C.tealSoft,color:i%2?C.cognac:C.teal,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 12px'}}>{i%2?<Briefcase size={17}/>:<CheckCircle size={17}/>}</div>
+          <p style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,fontWeight:600,color:C.textDark,lineHeight:1.35}}>{name}</p>
+          <p style={{fontFamily:"'DM Sans',sans-serif",fontSize:11.5,lineHeight:1.55,color:C.textDim,marginTop:8}}>{desc}</p>
         </div>
       ))}
     </div>
+  </div>
+</section>
+
+{/* ── WHY SAFIBASE ── */}
+<section style={{padding:'110px 0',background:C.bgAlt,position:'relative',overflow:'hidden'}}>
+  <GridTexture/>
+  <div className="section-inner" style={{maxWidth:1250,margin:'0 auto',position:'relative',zIndex:1}}>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:70,alignItems:'start'}}>
+      <div>
+        <span style={{display:'inline-block',padding:'6px 20px',borderRadius:20,background:C.cognacSoft,border:`1px solid ${C.cognac}30`,color:C.cognac,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>Our Approach</span>
+        <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(34px,5vw,52px)',color:C.textDark,lineHeight:1.12}}>Technology should solve problems, not create more of them.</h2>
+      </div>
+      <p style={{color:C.textDim,fontSize:16,lineHeight:1.85,maxWidth:560,paddingTop:54}}>Good digital solutions begin with understanding the people and processes behind a business. SafiBase combines thoughtful design, technical problem-solving and practical implementation to create solutions that are useful, accessible and aligned with the way you work.</p>
+    </div>
+    <div className="project-grid" style={{display:'grid',gap:18,marginTop:48}}>
+      {[
+        ['01','Understand the problem','We take time to understand your goals, customers and existing processes.'],
+        ['02','Design with purpose','Every design and feature should serve a clear function.'],
+        ['03','Build with intention','We use appropriate technologies to create reliable, maintainable solutions.'],
+        ['04','Support your growth','We aim to create a digital foundation that can evolve as your business changes.']
+      ].map(([n,title,desc])=>(
+        <div key={n} style={{padding:'28px 24px',borderRadius:18,background:C.bgCard,border:`1px solid ${C.border}`,boxShadow:C.shadow}}>
+          <span style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em'}}>{n}</span>
+          <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:18,color:C.textDark,margin:'12px 0 8px'}}>{title}</h3>
+          <p style={{color:C.textDim,fontSize:13,lineHeight:1.7}}>{desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ── FEATURED WORK ── */}
+<section style={{padding:'110px 0',background:C.bgAlt,position:'relative',overflow:'hidden'}}>
+  <GridTexture/>
+  <div className="section-inner" style={{maxWidth:1250,margin:'0 auto',position:'relative',zIndex:1}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'end',gap:20,flexWrap:'wrap',marginBottom:42}}>
+      <div>
+        <span style={{display:'inline-block',padding:'6px 20px',borderRadius:20,background:C.cognacSoft,border:`1px solid ${C.cognac}30`,color:C.cognac,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>Selected Work</span>
+        <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(32px,5vw,48px)',color:C.textDark}}>Featured projects</h2>
+      </div>
+      <button className="ghost-btn" onClick={()=>setPage('work')} style={{padding:'12px 20px',borderRadius:10}}>View all work <ArrowRight size={14}/></button>
+    </div>
+    <div className="project-grid" style={{display:'grid',gap:22}}>
+      {[
+        {title:'Coaching & Socials Website',category:'Website · Personal project',desc:'A clear, editorial-style website for presenting coaching offers, social content and professional services.',tech:['React','Content Design','Responsive UI'],image:'kariukisocial.png',link:'http://www.jackiekariuki.ca'},
+        {title:'Kaloga Drywall Website',category:'Website · Live project',desc:'A practical business website designed to explain services and give prospective customers a direct route to inquiry.',tech:['HTML','CSS','JavaScript'],image:'kaloga.png',link:'http://www.kalogadrywall.com'},
+        {title:'SafiBase Digital Portfolio',category:'Concept · Product website',desc:'A professional portfolio system for presenting services, capabilities and project work in a consistent brand experience.',tech:['React','Vite','Responsive Design'],image:'webdev.jpg',link:'#'}
+      ].map((project)=>(
+        <article key={project.title} className="card-hover" style={{borderRadius:20,overflow:'hidden',background:C.bgCard,border:`1px solid ${C.border}`,boxShadow:C.shadow}}>
+          <div style={{aspectRatio:'16/10',overflow:'hidden',background:C.bgAlt}}><img src={project.image} alt={`${project.title} project preview`} style={{width:'100%',height:'100%',objectFit:'cover'}}/></div>
+          <div style={{padding:'24px'}}>
+            <p style={{color:C.teal,fontSize:10,fontWeight:700,letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif"}}>{project.category}</p>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:20,marginBottom:10}}>{project.title}</h3>
+            <p style={{color:C.textDim,fontSize:14,lineHeight:1.7,marginBottom:16}}>{project.desc}</p>
+            <div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:18}}>{project.tech.map(t=><span key={t} style={{padding:'4px 9px',borderRadius:12,background:C.tealSoft,color:C.teal,fontSize:10,fontWeight:600}}>{t}</span>)}</div>
+            {project.link !== '#' ? <a href={project.link} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:6,color:C.teal,fontSize:13,fontWeight:600,textDecoration:'none'}}>View project <ExternalLink size={13}/></a> : <span style={{color:C.textDim,fontSize:13}}>Concept demonstration</span>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ── FAQ ── */}
+<section style={{padding:'110px 0',background:C.bg,position:'relative',overflow:'hidden'}}>
+  <GridTexture/>
+  <div className="section-inner" style={{maxWidth:900,margin:'0 auto',position:'relative',zIndex:1}}>
+    <div style={{textAlign:'center',marginBottom:44}}>
+      <span style={{display:'inline-block',padding:'6px 20px',borderRadius:20,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,color:C.teal,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>FAQ</span>
+      <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(32px,5vw,48px)',color:C.textDark}}>A few common questions</h2>
+    </div>
+    {[
+      ['What types of businesses do you work with?', 'SafiBase works with small businesses and professional service providers, including cleaning companies, contractors, salons, consultants, startups and local retailers.'],
+      ['How much does a website cost?', 'Website pricing depends on the scope, content, features and integrations. Use the project inquiry form to share an estimated budget and requirements.'],
+      ['How long does a typical project take?', 'Timing depends on scope and feedback. Discovery helps establish a clear plan and an agreed timeline before work begins.'],
+      ['Can you redesign an existing website?', 'Yes. An existing site can be assessed and redesigned or rebuilt while preserving useful content and integrations.'],
+      ['Can you integrate booking forms and customer databases?', 'Yes. Booking workflows, form integrations and customer databases can be included where they are appropriate to the project.'],
+      ['Do you offer ongoing website support?', 'Ongoing support can be discussed and agreed based on the needs of the website or digital system.'],
+      ['What information do you need to get started?', 'Tell us your goals, the service you need, an estimated budget if available and a brief description of the project.']
+    ].map(([q,a])=>(
+      <details key={q} style={{borderBottom:`1px solid ${C.border}`,padding:'18px 0'}}>
+        <summary style={{cursor:'pointer',listStyle:'none',display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,fontFamily:"'Playfair Display',serif",fontSize:19,color:C.textDark}}>
+          {q}<Plus size={16} color={C.teal}/>
+        </summary>
+        <p style={{color:C.textDim,fontSize:14.5,lineHeight:1.75,padding:'14px 36px 4px 0'}}>{a}</p>
+      </details>
+    ))}
   </div>
 </section>
 
@@ -541,14 +653,17 @@ function HomePage({ setPage }) {
         <Orbs variant="dark"/>
         <div style={{position:'relative',zIndex:1}}>
           <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(28px,4vw,50px)',color:'#fff',marginBottom:18,maxWidth:680,margin:'0 auto 18px',lineHeight:1.15}}>
-            Ready to turn your operations into a competitive advantage?
+            Ready to improve your digital presence?
           </h2>
           <p style={{color:'rgba(255,255,255,0.5)',fontSize:17,marginBottom:40,fontFamily:"'DM Sans',sans-serif",maxWidth:460,margin:'0 auto 40px',lineHeight:1.7}}>
-            Book a free 30-minute discovery call — let's map exactly what your business needs.
+            Tell us what you want to improve. We’ll help clarify the next practical step.
           </p>
-          <button className="teal-btn" onClick={()=>setPage('contact')} style={{padding:'17px 44px',borderRadius:14,fontSize:16}}>
-            Book a Discovery Call <ArrowRight size={17}/>
-          </button>
+          <div style={{display:'flex',justifyContent:'center',gap:12,flexWrap:'wrap'}}>
+            <button className="teal-btn" onClick={()=>setPage('contact')} style={{padding:'17px 44px',borderRadius:14,fontSize:16}}>
+              Start Your Project <ArrowRight size={17}/>
+            </button>
+            <button className="ghost-btn" onClick={()=>setPage('contact')} style={{padding:'17px 32px',borderRadius:14,fontSize:16,color:'#fff',border:'1.5px solid rgba(255,255,255,0.24)'}}>Get in Touch</button>
+          </div>
         </div>
       </section>
     </div>
@@ -718,7 +833,7 @@ function AboutPage({ setPage }) {
                   display:'flex',alignItems:'center',gap:8,
                 }}>
                   <div style={{width:8,height:8,borderRadius:'50%',background:C.teal,boxShadow:`0 0 8px ${C.teal}`,animation:'pulse 2s infinite'}}/>
-                  <span style={{color:C.textDark,fontSize:12,fontFamily:"'DM Sans',sans-serif",fontWeight:600}}>Taking on new clients — let's talk</span>                </div>
+                  <span style={{color:C.textDark,fontSize:12,fontFamily:"'DM Sans',sans-serif",fontWeight:600}}>Available for new projects</span>                </div>
               </div>
 
               {/* Quick facts pill row */}
@@ -810,7 +925,7 @@ function AboutPage({ setPage }) {
 
 `That's why I started Safibase. "Safi" means clean in Swahili — and clean is exactly what I build. Lean CRM pipelines, automations that run while you sleep, dashboards that make decisions obvious, and websites that convert. For service business owners who are too busy to be stuck doing admin.`,
 
-`I work with a small number of clients at a time so every system I build actually gets my full attention. If you're ready to stop duct-taping your operations together — let's talk.`,].map((para, i) => (
+`Each project is approached as a complete working solution, with clear communication and thoughtful handoff. If you're ready to stop duct-taping your operations together, SafiBase is ready to help.`,].map((para, i) => (
                 <FadeSection key={i} delay={i * 0.08}>
                   <p style={{
                     color: i === 0 ? C.textMid : C.textDim,
@@ -887,8 +1002,8 @@ function AboutPage({ setPage }) {
     />
     <div>
       <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 15.5, lineHeight: 1.8, fontFamily: "'DM Sans',sans-serif", fontStyle: 'italic', margin: '0 0 8px' }}>
-        "I take on a small number of clients at a time — because I'd rather build
-        one system that actually works than ten that don't."
+        "I build focused solutions around real business needs — with clear scope,
+        reliable execution and practical handoff."
       </p>
       <span style={{ color: C.teal, fontSize: 13, fontFamily: "'DM Sans',sans-serif", fontWeight: 600 }}>— Eunice, Founder of Safibase</span>
     </div>
@@ -1025,20 +1140,20 @@ function WorkPage({ setPage }) {
   const [webModal, setWebModal] = useState(false);
 
   const experiences = [
-    {role:'Founder & Systems Designer',company:'Safibase · Toronto, ON',date:'2025 – Present',bullets:['Founded Safibase to help service businesses replace manual workflows with clean, scalable systems.','Designed and deployed CRM pipelines, client onboarding automations, and operational dashboards.','Built and launched client-facing websites integrated with back-end systems.','Developed repeatable templates that cut setup time and ensured consistent outcomes.']},
+    {role:'Founder & Systems Designer',company:'Safibase · Toronto, ON',date:'2025 – Present',bullets:['Founded Safibase as a digital solutions studio for small service businesses.','Created practical CRM pipelines, onboarding automations, dashboards and website concepts.','Developed reusable project structures for clear, maintainable delivery.','Built a project approach focused on useful scope and straightforward handoff.']},
     {role:'B2B IT Intern',company:'Philip Morris International · Toronto, ON (Hybrid)',date:'APR 2025 – AUG 2025',bullets:['Validated data pipelines for accurate synchronization between ERP systems (SAP) and partner tools.','Assisted in development and testing of internal tool features (JIRA, Confluence).','Collaborated cross-functionally and provided technical support for multiple projects.','Gained hands-on experience with data integration via Qualtrics-based workflows.']},
-    {role:'Operations Engineer & Technology Intern',company:'Second Bind · Toronto, ON',date:'JAN 2025 – APR 2025',bullets:['Implemented AI automations to eliminate repetitive tasks and streamline operational workflows.','Identified bottlenecks and deployed solutions that measurably reduced delays.','Increased throughput through strategic process redesign and technology-driven improvements.']},
+    {role:'Operations Engineer & Technology Intern',company:'Second Bind · Toronto, ON',date:'JAN 2025 – APR 2025',bullets:['Implemented AI automations to eliminate repetitive tasks and streamline operational workflows.','Identified bottlenecks and explored technology solutions for operational delays.','Supported process redesign and technology-driven improvements.']},
     {role:'Data Analyst',company:'Telus International · Vancouver, BC (Remote)',date:'JAN 2024 – JUNE 2024',bullets:['Reviewed AI-generated responses with 98% accuracy in protocol adherence.','Improved reliability of user-facing outputs by identifying and resolving AI inconsistencies.','Upskilled in SQL, database querying, and Jupyter Notebooks.']},
     {role:'Data Engineering Intern',company:'AmLive · Toronto, ON (Hybrid)',date:'JAN 2023 – APR 2023',bullets:['Applied Python for data analysis and visualization across 5 projects.','Designed a MongoDB data pipeline to streamline storage and retrieval.','Built an ETL process for music streaming data aggregation.']},
   ];
 
   const projects = [
     {title:'PLGA Coating Drug Optimization Model',year:'2026',desc:'Computational model for optimizing PLGA polymer coating parameters — balancing release kinetics, degradation rate, and biocompatibility.',image:'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&q=80',technologies:['Python','COMSOL','MATLAB','Drug Delivery'],link:'#',category:'Research'},
-    {title:'NaYF₄:Yb,Er@NaYF₄ NP Upconversion',year:'2025',desc:'Lab research and prototype development for core-shell upconversion nanoparticles — NIR-to-visible photon upconversion applications.',image:' labdev.jpg?auto=format&fit=crop&q=80',technologies:['Nanoparticle Synthesis','Spectroscopy','MATLAB','Materials Science'],link:'#',category:'Research'},
+    {title:'NaYF₄:Yb,Er@NaYF₄ NP Upconversion',year:'2025',desc:'Lab research and prototype development for core-shell upconversion nanoparticles — NIR-to-visible photon upconversion applications.',image:'labdev.jpg?auto=format&fit=crop&q=80',technologies:['Nanoparticle Synthesis','Spectroscopy','MATLAB','Materials Science'],link:'#',category:'Research'},
     {title:'Smart Farming AI Initiative',year:'2024',desc:'AI solutions for sustainable agriculture in Kano State, Nigeria.',image:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&q=80',technologies:['Python','AI','Data Analytics','ML'],link:'https://www.omdena.com/chapter-challenges/smart-farming-using-ai-for-sustainable-agriculture-in-kano-state-nigeria',category:'Data'},
     {title:'Public Transport Accessibility',year:'2024',desc:'Transport data analysis to improve accessibility for people with disabilities in Nairobi.',image:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80',technologies:['Python','Git','Data Analytics'],link:'https://www.omdena.com/chapter-challenges/enhancing-public-transport-accessibility-for-insivible-disabilities-in-nairobi',category:'Data'},
     {title:'Customer Analysis & Product Insights',year:'2023',desc:'Advanced EDA analyzing customer behavior and sales trends across product lines.',image:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80',technologies:['Python','Jupyter','Data Visualization'],link:'https://github.com/EGichuhi/Customer_data_analysis',category:'Data'},
-    {title:'Web Development Portfolio',year:'2025–Present',desc:'Professional websites and web apps for service businesses — including a tech blog and e-commerce store.',image:'webdev.png?auto=format&fit=crop&q=80',technologies:['React','Next.js','HTML/CSS','JavaScript'],link:'#',category:'Web', subProjects:['blog','store']},
+    {title:'Web Development Portfolio',year:'2025–Present',desc:'Professional websites and web apps for service businesses — including a tech blog and e-commerce store.',image:'webdev.jpg?auto=format&fit=crop&q=80',technologies:['React','Next.js','HTML/CSS','JavaScript'],link:'#',category:'Web', subProjects:['blog','store']},
   ];
 
   const catColor   = { Research:C.cognac, Data:C.teal, Web:'#7c5fe8' };
@@ -1270,57 +1385,71 @@ function WorkPage({ setPage }) {
 // PAGE: CONTACT
 // ═══════════════════════════════════════════════════════════════════════════════
 function ContactPage() {
+  const submittingRef = useRef(false);
   const [form, setForm] = useState({
-  name:'',
-  email:'',
-  phone:'',
-  business:'',
-  service:'',
-  message:''
-});
+    name:'',
+    business:'',
+    email:'',
+    service:'',
+    budget:'',
+    message:'',
+    website:''
+  });
   const [status, setStatus] = useState('idle');
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+    e.preventDefault();
+    if (form.website) return;
+    if (submittingRef.current) return;
+    if (!form.name.trim() || !form.email.trim() || !form.service || !form.budget || !form.message.trim()) {
+      setStatus('error');
+      return;
+    }
 
-  setStatus('submitting');
+    submittingRef.current = true;
+    setStatus('submitting');
+    const payload = {
+      name: form.name.trim(),
+      business_name: form.business.trim(),
+      email: form.email.trim(),
+      service: form.service,
+      budget: form.budget,
+      description: form.message.trim(),
+      submitted_at: new Date().toISOString()
+    };
 
-  try {
+    try {
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      let response: Response;
 
-    await fetch('https://hook.us2.make.com/ngmp2bfno7rilhc9ozghuop2i4jcqnsx', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        business: form.business,
-        service: form.service,
-        message: form.message,
-        submittedAt: new Date().toISOString()
-      }),
-    });
+      if (supabaseUrl && supabaseAnonKey) {
+        response = await fetch(`${supabaseUrl}/rest/v1/project_inquiries`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: supabaseAnonKey,
+            Authorization: `Bearer ${supabaseAnonKey}`,
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        response = await fetch('https://hook.us2.make.com/ngmp2bfno7rilhc9ozghuop2i4jcqnsx', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+      }
 
-    // Assume success if request sends
-    setStatus('sent');
-
-    setForm({
-      name:'',
-      email:'',
-      phone:'',
-      business:'',
-      service:'',
-      message:''
-    });
-
-  } catch (err) {
-
-    console.error(err);
-
-    setStatus('error');
-  }
-};
+      if (!response.ok) throw new Error(`Inquiry submission failed: ${response.status}`);
+      setStatus('sent');
+      setForm({name:'',business:'',email:'',service:'',budget:'',message:'',website:''});
+    } catch (err) {
+      console.error(err);
+      submittingRef.current = false;
+      setStatus('error');
+    }
+  };
   
   const inp = {width:'100%',borderRadius:10,border:`1.5px solid ${C.borderMed}`,background:'#fff',padding:'13px 16px',color:C.textDark,fontSize:14,fontFamily:"'DM Sans',sans-serif",outline:'none',boxSizing:'border-box',transition:'border-color 0.2s'};
   const lbl = {display:'block',color:C.textDim,fontSize:11,letterSpacing:'0.09em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif",fontWeight:600};
@@ -1388,17 +1517,17 @@ function ContactPage() {
                 <CheckCircle size={28} color={C.teal}/>
               </div>
               <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,marginBottom:10}}>Message Sent!</h3>
-              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:15}}>I'll get back to you as soon as possible.</p>
+              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:15}}>Your inquiry has been received.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{display:'flex',flexDirection:'column',gap:24}}>
-              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,margin:'0 0 8px'}}>Send a Message</h3>
+              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,margin:'0 0 8px'}}>Project Inquiry</h3>
+              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:14,lineHeight:1.7,marginTop:-12}}>Fields marked with * are required.</p>
 
               {[
                 {id:'name', label:'Full Name', type:'text', placeholder:'Your full name', required:true},
+                {id:'business', label:'Business Name', type:'text', placeholder:'Your company or brand', required:false},
                 {id:'email', label:'Email Address', type:'email', placeholder:'your@email.com', required:true},
-                {id:'phone', label:'Phone Number', type:'tel', placeholder:'+1 (416) 000-0000', required:false},
-                {id:'business', label:'Business / Brand', type:'text', placeholder:'Your company name', required:false},
               ].map(f => (
                 <div key={f.id}>
                   <label style={lbl}>
@@ -1418,24 +1547,43 @@ function ContactPage() {
               ))}
 
               <div>
-                <label style={lbl}>What are you looking for help with?</label>
+                <label style={lbl}>Type of service required <span style={{color:C.teal}}> *</span></label>
                 <select 
-                  value={form.source} 
-                  onChange={e => setForm({...form, source: e.target.value})} 
+                  required
+                  value={form.service} 
+                  onChange={e => setForm({...form, service: e.target.value})} 
                   style={{...inp}}
                 >
                   <option value="">Select an option…</option>
-                  {['CRM & Client Systems','Automations','Website Improvements','Operations & Workflow','Lead Management','General Consultation','Other']
+                  {['Business Website','Business Automation','Digital Business System','Website Redesign','Not Sure — Help Me Decide']
                     .map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
 
               <div>
-                <label style={lbl}>Message <span style={{color:C.teal}}>*</span></label>
+                <label style={lbl}>Estimated budget <span style={{color:C.teal}}> *</span></label>
+                <select
+                  required
+                  value={form.budget}
+                  onChange={e => setForm({...form, budget: e.target.value})}
+                  style={{...inp}}
+                >
+                  <option value="">Select a range…</option>
+                  {['Under $1,500','$1,500–$3,000','$3,000–$7,500','$7,500–$15,000','Over $15,000','Not sure yet'].map(o => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </div>
+
+              <div style={{position:'absolute',left:-10000,width:1,height:1,overflow:'hidden'}} aria-hidden="true">
+                <label>Leave this field empty</label>
+                <input type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/>
+              </div>
+
+              <div>
+                <label style={lbl}>Project description <span style={{color:C.teal}}> *</span></label>
                 <textarea 
                   required 
                   rows={5} 
-                  placeholder="Tell me about your business and what you're hoping to improve..."
+                  placeholder="Describe your business, the problem you want to solve and what a successful result would look like..."
                   value={form.message} 
                   onChange={e => setForm({...form, message: e.target.value})}
                   style={{...inp, resize:'vertical', minHeight:140}}
@@ -1446,7 +1594,7 @@ function ContactPage() {
 
               {status === 'error' && (
                 <p style={{color:'#e05a5a',fontSize:13,fontFamily:"'DM Sans',sans-serif",background:'#fff0f0',border:'1px solid #f8c0c0',borderRadius:8,padding:'10px 14px',margin:0}}>
-                  Something went wrong. Please try again.
+                  Please complete the required fields and try again. If the problem continues, email hello@safibase.ca.
                 </p>
               )}
 
@@ -1476,7 +1624,7 @@ const webProjectsFull = [
     image:'kariukisocial.png',
     technologies:['React','Tag Filtering','Full Article Reader','Dark Hero'],
     link:'http://www.jackiekariuki.ca',
-    badge:'Built Here',
+    badge:'Website Project',
     isInternal:false,
   },
   {
