@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import emailjs from 'emailjs-com';
 import {
   Github, Linkedin, Mail, ExternalLink, ChevronDown, X, ArrowRight,
   Briefcase, Code2, Send, MapPin, Calendar,
@@ -341,8 +342,8 @@ function FadeSection({ children, delay = 0 }) {
   return (
     <div ref={ref} style={{
       opacity: visible ? 1 : 0,
-      transform: visible ? 'none' : 'translateY(28px)',
-      transition: `opacity .7s ${delay}s cubic-bezier(.22,1,.36,1), transform .7s ${delay}s cubic-bezier(.22,1,.36,1)`,
+      transform: visible ? 'none' : 'translateY(56px)',
+      transition: `opacity 1s ${delay}s cubic-bezier(.22,1,.36,1), transform 1.1s ${delay}s cubic-bezier(.22,1,.36,1)`,
     }}>
       {children}
     </div>
@@ -1033,6 +1034,8 @@ function ContactPage() {
       service: form.service,
       budget: form.budget,
       description: form.message.trim(),
+      to_email: 'eunice.gwanja@gmail.com',
+      recipient_email: 'eunice.gwanja@gmail.com',
       submitted_at: new Date().toISOString()
     };
 
@@ -1061,6 +1064,32 @@ function ContactPage() {
       }
 
       if (!response.ok) throw new Error(`Inquiry submission failed: ${response.status}`);
+
+      const emailServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_na3b4wf';
+      const emailTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_2nwg3js';
+      const emailPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '0SNuaG2e5ClvIb1n4';
+
+      try {
+        await emailjs.send(
+          emailServiceId,
+          emailTemplateId,
+          {
+            to_email: 'eunice.gwanja@gmail.com',
+            recipient_email: 'eunice.gwanja@gmail.com',
+            name: payload.name,
+            business_name: payload.business_name,
+            email: payload.email,
+            reply_to: payload.email,
+            service: payload.service,
+            budget: payload.budget,
+            message: payload.description,
+          },
+          emailPublicKey
+        );
+      } catch (emailError) {
+        console.error('Email notification failed:', emailError);
+      }
+
       setStatus('sent');
       setForm({name:'',business:'',email:'',service:'',budget:'',message:'',website:''});
     } catch (err) {
@@ -1213,7 +1242,7 @@ function ContactPage() {
 
               {status === 'error' && (
                 <p style={{color:'#e05a5a',fontSize:13,fontFamily:"'DM Sans',sans-serif",background:'#fff0f0',border:'1px solid #f8c0c0',borderRadius:8,padding:'10px 14px',margin:0}}>
-                  Please complete the required fields and try again. If the problem continues, email hello@safibase.ca.
+                  Please complete the required fields and try again. If the problem continues, email eunice.gwanja@gmail.com.
                 </p>
               )}
 

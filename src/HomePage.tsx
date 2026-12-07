@@ -7,6 +7,7 @@ import {
   Layers3,
   Workflow,
 } from 'lucide-react';
+import { useEffect, type CSSProperties } from 'react';
 
 type HomePageProps = {
   setPage: (page: string) => void;
@@ -91,21 +92,46 @@ const process = [
 ];
 
 function HomePage({ setPage }: HomePageProps) {
+  useEffect(() => {
+    const revealElements = Array.from(document.querySelectorAll<HTMLElement>('.studio-reveal'));
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      revealElements.forEach(element => element.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    );
+
+    revealElements.forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <main className="studio-home">
       <section className="studio-hero">
         <div className="studio-shell studio-hero-copy">
-          <div className="studio-eyebrow"><span /> Independent digital studio · Toronto & beyond</div>
+          <div className="studio-eyebrow studio-hero-reveal studio-hero-reveal-one"><span /> Independent digital studio · Toronto & beyond</div>
           <div className="studio-hero-heading">
-            <h1>Good work deserves a <em>great website.</em></h1>
-            <div className="studio-hero-aside">
+            <h1 className="studio-hero-reveal studio-hero-reveal-two">Good work deserves a <em>great website.</em></h1>
+            <div className="studio-hero-aside studio-hero-reveal studio-hero-reveal-three">
               <p>We design and build digital experiences that help ambitious businesses show up, work smarter and grow with confidence.</p>
               <button className="studio-link-button" onClick={() => setPage('contact')}>
                 Tell us what you’re building <ArrowUpRight size={17} />
               </button>
             </div>
           </div>
-          <div className="studio-hero-art">
+          <div className="studio-hero-art studio-hero-reveal studio-hero-reveal-four">
             <img
               className="studio-hero-main-image"
               src="/kariukisocial.png"
@@ -122,17 +148,17 @@ function HomePage({ setPage }: HomePageProps) {
               <ArrowUpRight size={18} />
             </div>
           </div>
-          <a className="studio-scroll-cue" href="#studio-intro"><span>Scroll to explore</span><ArrowDown size={15} /></a>
+          <a className="studio-scroll-cue studio-hero-reveal studio-hero-reveal-five" href="#studio-intro"><span>Scroll to explore</span><ArrowDown size={15} /></a>
         </div>
       </section>
 
       <section className="studio-intro" id="studio-intro">
         <div className="studio-shell studio-intro-grid">
-          <div>
+          <div className="studio-reveal studio-reveal-left">
             <p className="studio-kicker">A small studio for big ideas</p>
             <h2>Make your first impression <em>count.</em></h2>
           </div>
-          <div className="studio-intro-copy">
+          <div className="studio-intro-copy studio-reveal studio-reveal-right">
             <p>
               Your website is often the first place people meet your business. It should make
               what you do easy to understand, show why it matters and guide people toward a
@@ -151,13 +177,19 @@ function HomePage({ setPage }: HomePageProps) {
 
       <section className="studio-client-strip" aria-label="Editable client placeholders">
         <div className="studio-shell">
-          <div className="studio-client-heading">
+          <div className="studio-client-heading studio-reveal studio-reveal-up">
             <p className="studio-kicker">Good company makes good work</p>
             <span>Sample names — replace with approved client logos</span>
           </div>
           <div className="studio-client-logos">
             {clientPlaceholders.map((name, index) => (
-              <span className={`studio-client-name studio-client-${index + 1}`} key={name}>{name}</span>
+              <span
+                className={`studio-client-name studio-client-${index + 1} studio-reveal studio-reveal-up`}
+                style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
+                key={name}
+              >
+                {name}
+              </span>
             ))}
           </div>
         </div>
@@ -165,7 +197,7 @@ function HomePage({ setPage }: HomePageProps) {
 
       <section className="studio-services" id="services">
         <div className="studio-shell">
-          <div className="studio-section-heading">
+          <div className="studio-section-heading studio-reveal studio-reveal-up">
             <div>
               <p className="studio-kicker">What we do</p>
               <h2>Digital, with <em>purpose.</em></h2>
@@ -175,11 +207,11 @@ function HomePage({ setPage }: HomePageProps) {
           <div className="studio-service-list">
             {services.map((service, index) => (
               <article className={`studio-service-row${index % 2 ? ' studio-service-reverse' : ''}`} key={service.number}>
-                <div className="studio-service-image">
+                <div className={`studio-service-image studio-reveal ${index % 2 ? 'studio-reveal-left' : 'studio-reveal-right'}`}>
                   <img src={service.image} alt={service.imageAlt} loading="lazy" decoding="async" />
                   <span className="studio-service-number">{service.number}</span>
                 </div>
-                <div className="studio-service-copy">
+                <div className={`studio-service-copy studio-reveal ${index % 2 ? 'studio-reveal-right' : 'studio-reveal-left'}`}>
                   <div className="studio-service-icon">{service.icon}</div>
                   <p className="studio-kicker">{service.number} / {service.number === '01' ? 'Web design & development' : service.number === '02' ? 'Automation' : 'Digital systems'}</p>
                   <h3>{service.title}</h3>
@@ -199,14 +231,18 @@ function HomePage({ setPage }: HomePageProps) {
 
       <section className="studio-process">
         <div className="studio-shell">
-          <div className="studio-process-heading">
+          <div className="studio-process-heading studio-reveal studio-reveal-up">
             <p className="studio-kicker">A clear path from idea to launch</p>
             <h2>Good work comes from <em>good process.</em></h2>
             <p>No mystery, no unnecessary layers. Just a considered process that keeps the work focused and you in the loop.</p>
           </div>
           <div className="studio-process-grid">
-            {process.map(([number, title, description]) => (
-              <article className="studio-process-step" key={number}>
+            {process.map(([number, title, description], index) => (
+              <article
+                className="studio-process-step studio-reveal studio-reveal-up"
+                style={{ '--reveal-delay': `${index * 100}ms` } as CSSProperties}
+                key={number}
+              >
                 <span>{number}</span>
                 <h3>{title}</h3>
                 <p>{description}</p>
@@ -218,7 +254,7 @@ function HomePage({ setPage }: HomePageProps) {
 
       <section className="studio-work" id="work">
         <div className="studio-shell">
-          <div className="studio-section-heading">
+          <div className="studio-section-heading studio-reveal studio-reveal-up">
             <div>
               <p className="studio-kicker">A few things we’ve made</p>
               <h2>Selected <em>work.</em></h2>
@@ -228,8 +264,12 @@ function HomePage({ setPage }: HomePageProps) {
             </button>
           </div>
           <div className="studio-project-grid">
-            {projects.map(project => (
-              <article className={`studio-project ${project.className}`} key={project.name}>
+            {projects.map((project, index) => (
+              <article
+                className={`studio-project ${project.className} studio-reveal studio-reveal-up`}
+                style={{ '--reveal-delay': `${index * 90}ms` } as CSSProperties}
+                key={project.name}
+              >
                 <a className="studio-project-image" href={project.href || undefined} target={project.href ? '_blank' : undefined} rel={project.href ? 'noopener noreferrer' : undefined} aria-label={project.href ? `${project.label}: ${project.name}` : undefined}>
                   <img src={project.image} alt={project.alt} loading="lazy" decoding="async" />
                   <span className="studio-project-open">{project.href ? <ArrowUpRight size={20} /> : 'Concept'}</span>
@@ -250,15 +290,21 @@ function HomePage({ setPage }: HomePageProps) {
 
       <section className="studio-fit">
         <div className="studio-shell studio-fit-grid">
-          <div>
+          <div className="studio-reveal studio-reveal-left">
             <p className="studio-kicker">Made for people building something</p>
             <h2>Small teams.<br /><em>Big ambition.</em></h2>
           </div>
-          <div className="studio-fit-copy">
+          <div className="studio-fit-copy studio-reveal studio-reveal-right">
             <p>We work best with people who care about their craft and want their digital presence to reflect it.</p>
             <div className="studio-fit-list">
               {['Local and service businesses', 'Independent professionals', 'Growing teams and startups', 'Community-focused organizations'].map((item, index) => (
-                <div key={item}><span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={17} /></div>
+                <div
+                  className="studio-reveal studio-reveal-up"
+                  style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
+                  key={item}
+                >
+                  <span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={17} />
+                </div>
               ))}
             </div>
           </div>
@@ -267,10 +313,10 @@ function HomePage({ setPage }: HomePageProps) {
 
       <section className="studio-contact">
         <div className="studio-shell studio-contact-inner">
-          <p className="studio-kicker">Have something in mind?</p>
-          <h2>Let’s make your next<br /><em>move a good one.</em></h2>
-          <p>Tell us what you’re working on. We’ll help you find a thoughtful, practical way forward.</p>
-          <button onClick={() => setPage('contact')}>Start a conversation <ArrowRight size={17} /></button>
+          <p className="studio-kicker studio-reveal studio-reveal-up">Have something in mind?</p>
+          <h2 className="studio-reveal studio-reveal-up">Let’s make your next<br /><em>move a good one.</em></h2>
+          <p className="studio-reveal studio-reveal-up">Tell us what you’re working on. We’ll help you find a thoughtful, practical way forward.</p>
+          <button className="studio-reveal studio-reveal-up" onClick={() => setPage('contact')}>Start a conversation <ArrowRight size={17} /></button>
           <span className="studio-contact-mark" aria-hidden="true">S.</span>
         </div>
       </section>
