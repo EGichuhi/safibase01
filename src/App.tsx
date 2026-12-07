@@ -1,15 +1,17 @@
 import React, { useEffect, useState, useRef } from 'react';
-import emailjs from 'emailjs-com';
 import {
   Github, Linkedin, Mail, ExternalLink, X, ArrowRight,
   Briefcase, Code2, Send, MapPin, Calendar,
   CheckCircle, Layers,
-  ChevronRight, Zap, BarChart2, Globe, Menu
+  ChevronRight, Globe, Menu
 } from 'lucide-react';
 import HomePage from './HomePage';
 
+type PageName = 'home' | 'work' | 'about' | 'contact' | 'start-project';
+type PageTarget = PageName | 'services';
+
 type PageProps = {
-  setPage: (page: string) => void;
+  setPage: (page: PageTarget) => void;
 };
 
 // ─── WARM EDITORIAL PALETTE ───────────────────────────────────────────────────
@@ -131,7 +133,8 @@ const GS = `
       border-radius:14px;box-shadow:${C.shadowLg};
     }
     .nav-links.open{display:flex;}
-    .nav-links button{color:${C.textMid}!important;text-align:left;padding:12px 14px!important;}
+    .nav-links > button:not(.teal-btn){color:${C.textMid}!important;text-align:left;padding:12px 14px!important;}
+    .nav-links .teal-btn{width:100%;justify-content:center;margin-top:8px;color:#fff!important;}
     .menu-button{display:flex!important;}
     .hero-inner{padding:104px 20px 72px!important;}
     .section-inner{padding-left:20px!important;padding-right:20px!important;}
@@ -216,7 +219,7 @@ function ProgressBar() {
 }
 
 // ─── NAV ─────────────────────────────────────────────────────────────────────
-function Nav({ page, setPage }: { page: string; setPage: PageProps['setPage'] }) {
+function Nav({ page, setPage }: { page: PageName; setPage: PageProps['setPage'] }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -225,21 +228,16 @@ function Nav({ page, setPage }: { page: string; setPage: PageProps['setPage'] })
     return () => window.removeEventListener('scroll', fn);
   }, []);
 
-  const navLinks = [
+  const navLinks: {id: PageTarget; label: string}[] = [
     { id:'home', label:'Home' },
     { id:'services', label:'Services' },
     { id:'work', label:'Our Work' },
     { id:'about', label:'About' },
     { id:'contact', label:'Contact' },
   ];
-  const navigate = (id:string) => {
+  const navigate = (id:PageTarget) => {
     setMenuOpen(false);
-    if (id === 'services') {
-      setPage('home');
-      window.setTimeout(() => document.getElementById('services')?.scrollIntoView({behavior:'smooth'}), 50);
-    } else {
-      setPage(id);
-    }
+    setPage(id);
   };
 
   return (
@@ -279,7 +277,7 @@ function Nav({ page, setPage }: { page: string; setPage: PageProps['setPage'] })
             paddingBottom:3,
           }}>{l.label}</button>
         ))}
-        <button className="teal-btn" onClick={()=>navigate('contact')} style={{padding:'11px 18px',borderRadius:10,fontSize:12}}>Start a Project <ArrowRight size={13}/></button>
+        <button className="teal-btn" onClick={()=>navigate('start-project')} style={{padding:'11px 18px',borderRadius:10,fontSize:12}}>Start a Project <ArrowRight size={13}/></button>
       </div>
     </nav>
   );
@@ -287,6 +285,14 @@ function Nav({ page, setPage }: { page: string; setPage: PageProps['setPage'] })
 
 // ─── FOOTER ──────────────────────────────────────────────────────────────────
 function Footer({ setPage }: PageProps) {
+  const exploreLinks: {label:string; target:PageTarget}[] = [
+    {label:'Home',target:'home'},
+    {label:'Our Work',target:'work'},
+    {label:'About',target:'about'},
+    {label:'Contact',target:'contact'},
+    {label:'Start a Project',target:'start-project'},
+  ];
+
   return (
     <footer style={{background:C.bgDeep,padding:'64px 48px 28px',position:'relative',overflow:'hidden'}}>
       <Orbs variant="dark"/>
@@ -294,26 +300,24 @@ function Footer({ setPage }: PageProps) {
         <div className="footer-grid" style={{display:'grid',gap:40,paddingBottom:44}}>
           <div>
             <button onClick={()=>setPage('home')} style={{background:'none',border:'none',cursor:'pointer',fontFamily:"'Playfair Display',serif",fontSize:24,color:'#fff',fontWeight:700,display:'block',marginBottom:12}}>SafiBase</button>
-            <p style={{color:'rgba(255,255,255,0.48)',fontSize:13,lineHeight:1.75,maxWidth:300}}>Digital solutions built around small businesses in Toronto and the GTA.</p>
+            <p style={{color:'rgba(255,255,255,0.48)',fontSize:13,lineHeight:1.75,maxWidth:300}}>Websites and practical website support for small businesses in Toronto and the GTA.</p>
           </div>
           <div>
             <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Explore</p>
-            {[
-              ['Home','home'],['Our Work','work'],['About','about'],['Contact','contact']
-            ].map(([label,id])=><button key={id} onClick={()=>setPage(id)} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif"}}>{label}</button>)}
+            {exploreLinks.map(({label,target})=><button key={target} onClick={()=>setPage(target)} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif"}}>{label}</button>)}
           </div>
           <div>
             <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Services</p>
-            {['Business Websites','Business Automation','Digital Business Systems'].map(label=><button key={label} onClick={()=>{setPage('home');window.setTimeout(()=>document.getElementById('services')?.scrollIntoView({behavior:'smooth'}),50);}} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif",textAlign:'left'}}>{label}</button>)}
+            {['Website Design & Development','Website Redesign','Website Maintenance & Support'].map(label=><button key={label} onClick={()=>setPage('services')} style={{display:'block',background:'none',border:'none',color:'rgba(255,255,255,0.58)',padding:'5px 0',cursor:'pointer',fontSize:13,fontFamily:"'DM Sans',sans-serif",textAlign:'left'}}>{label}</button>)}
           </div>
           <div>
             <p style={{color:C.teal,fontSize:11,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:14}}>Contact</p>
-            <a href="mailto:eunice.gwanja@gmail.com" style={{color:'rgba(255,255,255,0.58)',fontSize:13,textDecoration:'none'}}>eunice.gwanja@gmail.com</a>
+            <a href="mailto:hello@safibase.ca" style={{color:'rgba(255,255,255,0.58)',fontSize:13,textDecoration:'none'}}>hello@safibase.ca</a>
             <div style={{display:'flex',gap:10,marginTop:18}}>
         {[
           {href:'https://github.com/EGichuhi',icon:<Github size={15}/>,label:'SafiBase on GitHub'},
           {href:'https://www.linkedin.com/in/eunicegichuhi/',icon:<Linkedin size={15}/>,label:'Eunice on LinkedIn'},
-          {href:'mailto:eunice.gwanja@gmail.com',icon:<Mail size={15}/>,label:'Email Eunice'},
+          {href:'mailto:hello@safibase.ca',icon:<Mail size={15}/>,label:'Email SafiBase'},
         ].map((s,i) => (
           <a key={i} href={s.href} target={s.href.startsWith('mailto:') ? undefined : '_blank'} rel={s.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
             aria-label={s.label}
@@ -366,18 +370,17 @@ function FadeSection({ children, delay = 0 }: { children: React.ReactNode; delay
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 const skills = [
-  { group:'Systems & CRM',   items:['Airtable','Make.com','Supabase','HubSpot','CRM Architecture','Workflow Design'] },
-  { group:'Automation',      items:['Make.com','Zapier','API Integration','Webhooks','AI Pipelines','No-Code Tools'] },
-  { group:'Development',     items:['React','Next.js','JavaScript','HTML/CSS','Lovable','GitHub'] },
-  { group:'Data & Science',  items:['Python','MATLAB','SQL','Pandas','NumPy','COMSOL','AutoCAD'] },
+  { group:'New websites', items:['Custom design','Responsive pages','Contact forms','Basic SEO','Launch support'] },
+  { group:'Website redesign', items:['Visual refresh','Clear navigation','Service presentation','Mobile usability'] },
+  { group:'Ongoing support', items:['Content updates','Image updates','Link and form checks','Minor design changes'] },
 ];
 
 
 const values = [
-  { icon:<Layers size={20}/>,    title:'Systems over hustle', desc:'The goal is infrastructure that runs without you — not more effort, smarter design.' },
-  { icon:<Zap size={20}/>,       title:'Automation first',    desc:'If a task happens more than twice with the same inputs, it should run itself.' },
-  { icon:<BarChart2 size={20}/>, title:'Clarity in data',     desc:'You can\'t improve what you can\'t see. Good systems make the right numbers obvious.' },
-  { icon:<Globe size={20}/>,     title:'Built to last',       desc:'I document everything, design for handoff, and build things your team can actually maintain.' },
+  { icon:<CheckCircle size={20}/>, title:'Clear communication', desc:'You’ll know what we’re working on, what we need from you and what comes next.' },
+  { icon:<Globe size={20}/>, title:'Designed for customers', desc:'We make your services easy to understand and your next steps easy to find.' },
+  { icon:<Code2 size={20}/>, title:'Practical by design', desc:'We focus on useful improvements without adding complexity your business doesn’t need.' },
+  { icon:<Layers size={20}/>, title:'Support beyond launch', desc:'Get help with website updates and small changes as your business evolves.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -429,7 +432,7 @@ function AboutPage({ setPage }: PageProps) {
                 color:C.teal, fontSize:11, letterSpacing:'0.14em',
                 textTransform:'uppercase', fontFamily:"'DM Sans',sans-serif",
                 fontWeight:600, marginBottom:20,
-              }}>About Me</span>
+              }}>About SafiBase</span>
 
               <h1 style={{
                 fontFamily:"'Playfair Display',serif",
@@ -437,12 +440,12 @@ function AboutPage({ setPage }: PageProps) {
                 color:'#fff', lineHeight:1.1, marginBottom:24,
                 letterSpacing:'-0.02em',
               }}>
-                Hi, I'm Eunice<br/>
+                Hi, I’m Eunice<br/>
                 <span style={{
                   background:'linear-gradient(135deg,#2db494,#6ee8cc)',
                   WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
                 }}>
-                  I build systems that free you.
+                  I help small businesses grow online.
                 </span>
               </h1>
 
@@ -450,15 +453,14 @@ function AboutPage({ setPage }: PageProps) {
                 color:'rgba(255,255,255,0.58)',fontSize:17,lineHeight:1.85,
                 fontFamily:"'DM Sans',sans-serif",marginBottom:36,
               }}>
-                Nanotechnology engineer by training. Business systems designer by choice.
-                I founded Safibase to give service businesses the infrastructure they
-                actually need — so the work runs, even when you're not watching it.
-                Based in Toronto, building for founders across North America.
+                I founded SafiBase to help Toronto and GTA business owners build a clearer,
+                more professional online presence with websites that make it easier for
+                customers to understand their services and get in touch.
               </p>
 
               <div style={{ display:'flex', gap:12, flexWrap:'wrap' }}>
                 <button
-                  onClick={()=>setPage('contact')}
+                  onClick={()=>setPage('start-project')}
                   style={{
                     padding:'13px 28px',borderRadius:11,background:C.teal,
                     color:'#fff',fontWeight:600,border:'none',cursor:'pointer',
@@ -468,7 +470,7 @@ function AboutPage({ setPage }: PageProps) {
                   onMouseEnter={e=>{e.currentTarget.style.background=C.tealDark;e.currentTarget.style.transform='translateY(-1px)';}}
                   onMouseLeave={e=>{e.currentTarget.style.background=C.teal;e.currentTarget.style.transform='none';}}
                 >
-                  Work With Me <ArrowRight size={15}/>
+                  Start a Project <ArrowRight size={15}/>
                 </button>
               </div>
             </div>
@@ -509,7 +511,7 @@ function AboutPage({ setPage }: PageProps) {
               <div style={{ display:'flex', flexWrap:'wrap', gap:10, justifyContent:'center', maxWidth:300 }}>
                 {[
                   { icon:<MapPin size={12}/>,    text:'Toronto, ON' },
-                  { icon:<Briefcase size={12}/>, text:'Founder, Safibase' },
+                  { icon:<Briefcase size={12}/>,                   text:'Founder, SafiBase' },
                 ].map((f,i) => (
                   <div key={i} style={{
                     display:'flex',alignItems:'center',gap:7,
@@ -550,7 +552,7 @@ function AboutPage({ setPage }: PageProps) {
                     fontSize:'clamp(28px,3.5vw,42px)',
                     color:C.textDark,lineHeight:1.2,marginBottom:24,
                   }}>
-                    From engineering<br/>labs to business<br/>systems.
+                    From engineering<br/>to small-business<br/>websites.
                   </h2>
                   <div style={{
                     width:48,height:3,
@@ -590,13 +592,13 @@ function AboutPage({ setPage }: PageProps) {
             {/* Story paragraphs */}
             <div style={{ display:'flex', flexDirection:'column', gap:28 }}>
               {[
-                `I'm Eunice — a Nanotechnology Engineering student at the University of Waterloo who spent years in labs. That kind of work teaches you something most people don't expect: precision isn't just for science. Every system, whether molecular or operational, only works when every variable is understood and controlled.`,
+                `I’m Eunice, founder of SafiBase. My engineering background taught me to pay attention to detail and solve problems step by step. I bring that practical approach to every website project.`,
 
-`Working across startups, a telecom giant, and a recycling tech company showed me the same problem everywhere: talented people drowning in spreadsheets, disconnected tools, and processes held together with duct tape. Not for lack of trying — but because no one had built them the right infrastructure.`,
+`Small business owners are busy serving their customers. A website should make that work easier to find and understand—not add another layer of confusion.`,
 
-`That's why I started Safibase. "Safi" means clean in Swahili — and clean is exactly what I build. Lean CRM pipelines, automations that run while you sleep, dashboards that make decisions obvious, and websites that convert. For service business owners who are too busy to be stuck doing admin.`,
+`SafiBase works with local service businesses, contractors, salons, consultants and independent professionals. We build new websites, improve existing ones and provide practical support after launch.`,
 
-`Each project is approached as a complete working solution, with clear communication and thoughtful handoff. If you're ready to stop duct-taping your operations together, SafiBase is ready to help.`,].map((para, i) => (
+`The process is personal and straightforward: learn about the business, agree on what the website needs to do, then design, build and review it together.`,].map((para, i) => (
                 <FadeSection key={i} delay={i * 0.08}>
                   <p style={{
                     color: i === 0 ? C.textMid : C.textDim,
@@ -673,8 +675,7 @@ function AboutPage({ setPage }: PageProps) {
     />
     <div>
       <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 15.5, lineHeight: 1.8, fontFamily: "'DM Sans',sans-serif", fontStyle: 'italic', margin: '0 0 8px' }}>
-        "I build focused solutions around real business needs — with clear scope,
-        reliable execution and practical handoff."
+        "I want every small business to have a clear, professional place online — and a real person to help when the website needs attention."
       </p>
       <span style={{ color: C.teal, fontSize: 13, fontFamily: "'DM Sans',sans-serif", fontWeight: 600 }}>— Eunice, Founder of Safibase</span>
     </div>
@@ -692,8 +693,8 @@ function AboutPage({ setPage }: PageProps) {
                 color:C.teal,fontSize:11,letterSpacing:'0.14em',
                 textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",
                 fontWeight:600,marginBottom:16,
-              }}>Toolkit</span>
-              <h2 style={{ fontFamily:"'Playfair Display',serif",fontSize:'clamp(28px,4vw,42px)',color:C.textDark }}>Skills & Technologies</h2>
+              }}>              Website services</span>
+              <h2 style={{ fontFamily:"'Playfair Display',serif",fontSize:'clamp(28px,4vw,42px)',color:C.textDark }}>Practical help for your website</h2>
             </div>
           </FadeSection>
 
@@ -742,14 +743,14 @@ function AboutPage({ setPage }: PageProps) {
         <Orbs variant="dark"/>
         <div style={{ position:'relative', zIndex:1 }}>
           <h2 style={{ fontFamily:"'Playfair Display',serif",fontSize:'clamp(26px,4vw,46px)',color:'#fff',marginBottom:14,maxWidth:640,margin:'0 auto 14px',lineHeight:1.2 }}>
-            Let's build something that works.
+            Websites that help your business grow.
           </h2>
           <p style={{ color:'rgba(255,255,255,0.45)',fontSize:16,marginBottom:40,fontFamily:"'DM Sans',sans-serif",maxWidth:420,margin:'0 auto 40px',lineHeight:1.75 }}>
-            Whether it's a CRM, an automation, a dashboard, or a full website — I'm here for it.
+            Whether you need a new website, a redesign or ongoing support, let’s talk about what would help your business.
           </p>
           <div style={{ display:'flex', gap:14, justifyContent:'center', flexWrap:'wrap', marginBottom:40 }}>
             <button
-              onClick={()=>setPage('contact')}
+              onClick={()=>setPage('start-project')}
               style={{
                 padding:'14px 32px',borderRadius:12,background:C.teal,
                 color:'#fff',fontWeight:600,border:'none',cursor:'pointer',
@@ -759,7 +760,7 @@ function AboutPage({ setPage }: PageProps) {
               onMouseEnter={e=>{e.currentTarget.style.background=C.tealDark;e.currentTarget.style.transform='translateY(-1px)';}}
               onMouseLeave={e=>{e.currentTarget.style.background=C.teal;e.currentTarget.style.transform='none';}}
             >
-              Book a Discovery Call <ArrowRight size={15}/>
+              Start a Project <ArrowRight size={15}/>
             </button>
             <button
               onClick={()=>setPage('work')}
@@ -774,7 +775,7 @@ function AboutPage({ setPage }: PageProps) {
               onMouseEnter={e=>{e.currentTarget.style.borderColor='rgba(255,255,255,.4)';e.currentTarget.style.background='rgba(255,255,255,.12)';}}
               onMouseLeave={e=>{e.currentTarget.style.borderColor='rgba(255,255,255,.2)';e.currentTarget.style.background='rgba(255,255,255,.07)';}}
             >
-              View My Work
+              View Our Work
             </button>
           </div>
 
@@ -783,7 +784,7 @@ function AboutPage({ setPage }: PageProps) {
             {[
               { href:'https://github.com/EGichuhi', icon:<Github size={16}/>, label:'SafiBase on GitHub' },
               { href:'https://www.linkedin.com/in/eunicegichuhi/', icon:<Linkedin size={16}/>, label:'Eunice on LinkedIn' },
-              { href:'mailto:eunice.gwanja@gmail.com', icon:<Mail size={16}/>, label:'Email Eunice' },
+              { href:'mailto:hello@safibase.ca', icon:<Mail size={16}/>, label:'Email SafiBase' },
             ].map((s,i) => (
               <a key={i} href={s.href} target={s.href.startsWith('mailto:') ? undefined : '_blank'} rel={s.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
                 aria-label={s.label}
@@ -840,13 +841,10 @@ function WorkPage({ setPage }: PageProps) {
   const projects: PortfolioProject[] = [
     {title:'Kaloga Drywall',year:'Published',type:'Business website · portfolio project',desc:'A published website for a drywall business, presenting its services and helping prospective customers take the next step.',image:'kaloga.webp',technologies:['HTML','CSS','JavaScript','Responsive design'],link:'https://egichuhi.github.io/kaloga-drywall/',category:'Web'},
     {title:'Kariuki Socials',year:'Website project',type:'Website · portfolio project',desc:'An editorial-style digital presence for coaching, social content and professional services.',image:'kariukisocial.webp',technologies:['React','Content design','Responsive UI'],link:'https://www.jackiekariuki.ca',category:'Web'},
-    {title:'Customer Analysis & Product Insights',year:'Independent project',type:'Data analysis · personal project',desc:'An exploratory analysis of customer behavior and product trends, shared as a public code project.',image:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=75',technologies:['Python','Jupyter','Data visualization'],link:'https://github.com/EGichuhi/Customer_data_analysis',category:'Data'},
-    {title:'Public Transport Accessibility',year:'Collaborative project',type:'Data project · collaboration',desc:'A collaborative data initiative focused on transport accessibility for people with disabilities in Nairobi.',image:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1400&q=75',technologies:['Python','Git','Data analysis'],link:'https://www.omdena.com/chapter-challenges/enhancing-public-transport-accessibility-for-insivible-disabilities-in-nairobi',category:'Data'},
-    {title:'Smart Farming AI Initiative',year:'Collaborative project',type:'Data project · collaboration',desc:'A collaborative exploration of AI for sustainable agriculture in Kano State, Nigeria.',image:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1400&q=75',technologies:['Python','AI','Data analytics'],link:'https://www.omdena.com/chapter-challenges/smart-farming-using-ai-for-sustainable-agriculture-in-kano-state-nigeria',category:'Data'},
-    {title:'Upconversion Nanoparticle Research',year:'Research',type:'Academic research',desc:'Research and prototype development exploring core-shell upconversion nanoparticles and NIR-to-visible applications.',image:'labdev.webp',technologies:['Nanoparticle synthesis','Spectroscopy','MATLAB'],link:'',category:'Research'},
+    {title:'Local Service Website',year:'Concept demonstration',type:'Website concept · clearly labelled',desc:'A concept demonstrating a clear service-business homepage, service information and a direct inquiry path. This is a sample, not client work.',image:'service-web-design.svg',technologies:['Service presentation','Responsive layout','Inquiry flow'],link:'',category:'Web'},
   ];
 
-  const filters = ['All','Web','Data','Research'];
+  const filters = ['All','Web'];
   const visibleProjects = projects.filter(p => p.title !== 'Kaloga Drywall' && (filter === 'All' || p.category === filter));
 
   return (
@@ -862,7 +860,7 @@ function WorkPage({ setPage }: PageProps) {
           </button>
           <span style={{display:'inline-block',padding:'5px 16px',borderRadius:20,background:'rgba(102,135,119,0.16)',border:`1px solid ${C.tealBorder}`,color:'#b8c8bd',fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:18}}>Selected Projects</span>
           <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(42px,6vw,72px)',color:'#f8f6f0',marginBottom:18,lineHeight:1.04}}>Digital work, shaped around real needs.</h1>
-          <p style={{color:'rgba(255,255,255,0.66)',fontSize:16,fontFamily:"'DM Sans',sans-serif",maxWidth:530,lineHeight:1.8}}>Explore published website projects, independent data work, collaborations and academic research. Each project is labeled clearly—without overstating client work or results.</p>
+          <p style={{color:'rgba(255,255,255,0.66)',fontSize:16,fontFamily:"'DM Sans',sans-serif",maxWidth:530,lineHeight:1.8}}>Explore published websites and a clearly labelled concept demonstration. Each project is described plainly, without invented client results or claims.</p>
           <button className="teal-btn" onClick={()=>document.getElementById('project-gallery')?.scrollIntoView({behavior:'smooth'})} style={{marginTop:28,padding:'13px 20px',borderRadius:11}}>Explore selected work <ArrowRight size={15}/></button>
           </div>
           <div className="work-hero-visual" style={{position:'relative',minHeight:330}}>
@@ -890,7 +888,7 @@ function WorkPage({ setPage }: PageProps) {
   </div>
   </div>
   <div role="group" aria-label="Filter projects" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-    {filters.map(item=><button key={item} type="button" className="work-filter" aria-pressed={filter===item} onClick={()=>setFilter(item)}>{item==='All'?'All projects':item==='Web'?'Websites':item==='Data'?'Data projects':'Research'}</button>)}
+    {filters.map(item=><button key={item} type="button" className="work-filter" aria-pressed={filter===item} onClick={()=>setFilter(item)}>{item==='All'?'All projects':'Websites'}</button>)}
   </div>
 </div>
 
@@ -949,7 +947,7 @@ function WorkPage({ setPage }: PageProps) {
 {/* ====================== RESEARCH - EVERYTHING ELSE ====================== */}
 <div>
   <div style={{display:'flex', alignItems:'center', gap:12, marginBottom:32}}>
-    <h3 style={{fontFamily:"'Playfair Display',serif", fontSize:26, color:C.textDark, margin:0}}>{filter==='Web'?'More website work':filter==='Data'?'Data projects':filter==='Research'?'Research work':'Other projects'}</h3>
+    <h3 style={{fontFamily:"'Playfair Display',serif", fontSize:26, color:C.textDark, margin:0}}>More website work</h3>
   </div>
 
   <div className="work-card-grid" style={{display:'grid',gap:22}}>
@@ -966,7 +964,7 @@ function WorkPage({ setPage }: PageProps) {
           <div style={{position:'relative',aspectRatio:'16/10',overflow:'hidden',background:C.bgAlt}}>
             <img src={p.image} alt={`${p.title} preview`} loading="lazy" decoding="async" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
             <div style={{position:'absolute',top:14,left:14,display:'flex',gap:7,flexWrap:'wrap'}}>
-              <span style={{padding:'6px 9px',borderRadius:999,background:'rgba(41,39,34,.86)',color:'#f8f6f0',font:'600 10px "DM Sans",sans-serif',textTransform:'uppercase',letterSpacing:'.06em'}}>{p.category==='Web'?'Website':p.category==='Data'?'Data & systems':'Research'}</span>
+              <span style={{padding:'6px 9px',borderRadius:999,background:'rgba(41,39,34,.86)',color:'#f8f6f0',font:'600 10px "DM Sans",sans-serif',textTransform:'uppercase',letterSpacing:'.06em'}}>{p.category==='Web'?'Website':'Concept'}</span>
               <span style={{padding:'6px 9px',borderRadius:999,background:'rgba(248,246,240,.92)',color:C.textMid,font:'600 10px "DM Sans",sans-serif'}}>{p.year}</span>
             </div>
           </div>
@@ -993,7 +991,7 @@ function WorkPage({ setPage }: PageProps) {
               <p style={{color:'#b8c8bd',fontSize:11,fontWeight:700,letterSpacing:'.13em',textTransform:'uppercase',marginBottom:10}}>Have a project in mind?</p>
               <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(27px,4vw,40px)',lineHeight:1.15,maxWidth:650}}>Let’s make your next digital step a practical one.</h2>
             </div>
-            <button className="teal-btn" onClick={()=>setPage('contact')} style={{padding:'15px 22px',borderRadius:11,flexShrink:0}}>Start a project <ArrowRight size={15}/></button>
+            <button className="teal-btn" onClick={()=>setPage('start-project')} style={{padding:'15px 22px',borderRadius:11,flexShrink:0}}>Start a project <ArrowRight size={15}/></button>
           </div>
         </section>
       </main>
@@ -1010,7 +1008,7 @@ function WorkPage({ setPage }: PageProps) {
               <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:24}}>{selectedProject.technologies.map(t=><span key={t} style={{padding:'6px 10px',borderRadius:8,background:C.bgAlt,color:C.textMid,fontSize:11,fontWeight:600}}>{t}</span>)}</div>
               <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
                 {selectedProject.link && <a className="teal-btn" href={selectedProject.link} target="_blank" rel="noopener noreferrer" style={{padding:'12px 17px',borderRadius:10,textDecoration:'none'}}>View project <ExternalLink size={14}/></a>}
-                <button className="ghost-btn" onClick={()=>{setSelectedProject(null);setPage('contact');}} style={{padding:'12px 17px',borderRadius:10}}>Discuss a similar project <ArrowRight size={14}/></button>
+                <button className="ghost-btn" onClick={()=>{setSelectedProject(null);setPage('start-project');}} style={{padding:'12px 17px',borderRadius:10}}>Discuss a similar project <ArrowRight size={14}/></button>
               </div>
             </div>
           </section>
@@ -1024,36 +1022,49 @@ function WorkPage({ setPage }: PageProps) {
 // ═══════════════════════════════════════════════════════════════════════════════
 // PAGE: CONTACT
 // ═══════════════════════════════════════════════════════════════════════════════
-function ContactPage() {
+function InquiryPage({ mode, setPage }: {mode:'contact'|'project'; setPage:PageProps['setPage']}) {
+  const isProject = mode === 'project';
   const submittingRef = useRef(false);
   const [form, setForm] = useState({
     name:'',
     business:'',
     email:'',
+    phone:'',
+    businessType:'',
     service:'',
+    currentWebsite:'',
+    timeline:'',
     budget:'',
     message:'',
-    website:''
+    honeypot:''
   });
   const [status, setStatus] = useState('idle');
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.website) return;
+    if (form.honeypot) return;
     if (submittingRef.current) return;
-    if (!form.name.trim() || !form.email.trim() || !form.service || !form.budget || !form.message.trim()) {
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim() ||
+      (isProject && (!form.businessType || !form.service))) {
       setStatus('error');
       return;
     }
 
     submittingRef.current = true;
     setStatus('submitting');
+    const additionalDetails = [
+      form.phone.trim() && `Phone: ${form.phone.trim()}`,
+      isProject && form.businessType && `Business type: ${form.businessType}`,
+      isProject && form.currentWebsite.trim() && `Existing website: ${form.currentWebsite.trim()}`,
+      isProject && form.timeline && `Desired timeline: ${form.timeline}`,
+    ].filter(Boolean);
+    const description = [form.message.trim(), ...additionalDetails].join('\n\n');
     const payload = {
       name: form.name.trim(),
       business_name: form.business.trim(),
       email: form.email.trim(),
-      service: form.service,
-      budget: form.budget,
-      description: form.message.trim(),
+      service: isProject ? form.service : 'General contact',
+      budget: isProject && form.budget ? form.budget : null,
+      description,
       submitted_at: new Date().toISOString()
     };
 
@@ -1083,27 +1094,26 @@ function ContactPage() {
 
       if (!response.ok) throw new Error(`Inquiry submission failed: ${response.status}`);
 
-      const emailServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_na3b4wf';
-      const emailTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_2nwg3js';
-      const emailPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '0SNuaG2e5ClvIb1n4';
-
       try {
-        await emailjs.send(
-          emailServiceId,
-          emailTemplateId,
-          {
-            to_email: 'eunice.gwanja@gmail.com',
-            recipient_email: 'eunice.gwanja@gmail.com',
-            name: payload.name,
-            business_name: payload.business_name,
-            email: payload.email,
-            reply_to: payload.email,
-            service: payload.service,
-            budget: payload.budget,
-            message: payload.description,
-          },
-          emailPublicKey
-        );
+        const emailResponse = await fetch('https://tight-pine-7611website-inquiry-handler.ewgichuh.workers.dev/', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            ...payload,
+            phone: form.phone.trim(),
+            business_type: isProject ? form.businessType : '',
+            existing_website: isProject ? form.currentWebsite.trim() : '',
+            timeline: isProject ? form.timeline : '',
+            to_email: 'hello@safibase.ca',
+            recipient_email: 'hello@safibase.ca',
+            message: description,
+            reply_to: payload.email
+          })
+        });
+        const notification = await emailResponse.json() as {success?: boolean; error?: string};
+        if (!emailResponse.ok || notification.success !== true) {
+          throw new Error(notification.error || `Email delivery failed: ${emailResponse.status}`);
+        }
       } catch (emailError) {
         console.error('Email notification failed:', emailError);
         submittingRef.current = false;
@@ -1113,7 +1123,7 @@ function ContactPage() {
 
       setStatus('sent');
       submittingRef.current = false;
-      setForm({name:'',business:'',email:'',service:'',budget:'',message:'',website:''});
+      setForm({name:'',business:'',email:'',phone:'',businessType:'',service:'',currentWebsite:'',timeline:'',budget:'',message:'',honeypot:''});
     } catch (err) {
       console.error(err);
       submittingRef.current = false;
@@ -1123,55 +1133,63 @@ function ContactPage() {
   
   const inp: React.CSSProperties = {width:'100%',borderRadius:10,border:`1.5px solid ${C.borderMed}`,background:'#fff',padding:'13px 16px',color:C.textDark,fontSize:14,fontFamily:"'DM Sans',sans-serif",outline:'none',boxSizing:'border-box',transition:'border-color 0.2s'};
   const lbl: React.CSSProperties = {display:'block',color:C.textDim,fontSize:11,letterSpacing:'0.09em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif",fontWeight:600};
+  const pageTitle = isProject ? 'Tell us about your project.' : 'Let’s talk.';
+  const pageDescription = isProject
+    ? 'Share a few details about your business and what you need. We’ll review your inquiry and follow up by email to discuss next steps.'
+    : 'Have a question about SafiBase or our website services? Send a note or email us directly.';
 
   return (
-    <div style={{background:C.bg,minHeight:'100vh'}}>
+    <main className={isProject ? 'inquiry-page project-inquiry-page' : 'inquiry-page contact-inquiry-page'} style={{background:C.bg,minHeight:'100vh'}}>
       <div className="contact-hero-band" style={{background:C.bgDeep,padding:'130px 48px 80px',position:'relative',overflow:'hidden'}}>
         <GridTexture dark/>
         <Orbs variant="dark"/>
         <div style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:1}}>
-          <span style={{display:'inline-block',padding:'5px 16px',borderRadius:20,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,color:C.teal,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>Let's Connect</span>
-          <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(34px,5vw,56px)',color:'#fff',marginBottom:14}}>Get in Touch</h1>
-          <p style={{color:'rgba(255,255,255,0.5)',fontSize:16,fontFamily:"'DM Sans',sans-serif",maxWidth:480,lineHeight:1.75}}>Ready to bring structure to your business? Let's talk about what a better system could look like for you.</p>
+          <span style={{display:'inline-block',padding:'5px 16px',borderRadius:20,background:C.tealSoft,border:`1px solid ${C.tealBorder}`,color:C.teal,fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:16}}>{isProject ? 'Project inquiry' : 'Contact SafiBase'}</span>
+          <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(34px,5vw,56px)',color:'#fff',marginBottom:14}}>{pageTitle}</h1>
+          <p style={{color:'rgba(255,255,255,0.68)',fontSize:16,fontFamily:"'DM Sans',sans-serif",maxWidth:560,lineHeight:1.75}}>{pageDescription}</p>
         </div>
       </div>
-            {/* Main Content - Stacked Layout */}
-      <div className="contact-content" style={{maxWidth:1100, margin:'0 auto', padding:'80px 48px'}}>
+      <div className="contact-content inquiry-content">
 
-        {/* Calendly Link - On Top */}
-        <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <div className="contact-booking" style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '14px 24px',
-            borderRadius: 16,
-            background: C.bgDeep,
-            border: `1.5px solid ${C.borderMed}`,
-            boxShadow: C.shadow
-          }}>
-            <Calendar size={20} color={C.teal} />
-            <span style={{ color: C.textDim, fontSize: 15 }}>
-              Prefer to talk directly?
-            </span>
-            <a
-              href={"https://cal.com/safibase/discovery-call-zoom"}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                color: C.teal,
-                fontWeight: 600,
-                textDecoration: 'none',
-                fontFamily: "'DM Sans', sans-serif"
-              }}
-            >
-              Book a Discovery Call →
-            </a>
-            <span style={{color:C.textDim,fontSize:14}}>or email <a href="mailto:eunice.gwanja@gmail.com" style={{color:C.teal,fontWeight:600,textDecoration:'none'}}>Eunice directly</a></span>
+        {isProject ? (
+          <section className="project-next-steps" aria-label="What happens after you submit">
+            <p className="studio-kicker">What happens next</p>
+            <ol>
+              <li><span>01</span> We review what you share.</li>
+              <li><span>02</span> We follow up to discuss your needs.</li>
+              <li><span>03</span> We outline a practical scope and quote.</li>
+            </ol>
+          </section>
+        ) : (
+          <section className="contact-direct" aria-label="Contact details">
+            <div>
+              <span className="studio-kicker">Email</span>
+              <a href="mailto:hello@safibase.ca">hello@safibase.ca</a>
+            </div>
+            <div>
+              <span className="studio-kicker">Toronto & Greater Toronto Area</span>
+              <p>Website design, redesign and support for small businesses.</p>
+            </div>
+            <div className="contact-social-links">
+              <span className="studio-kicker">Connect</span>
+              <a href="https://www.linkedin.com/in/eunicegichuhi/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://github.com/EGichuhi" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+          </section>
+        )}
+
+        {!isProject && (
+          <div className="contact-booking-row">
+            <div className="contact-booking">
+              <Calendar size={20} color={C.teal} />
+              <span style={{ color: C.textDim, fontSize: 15 }}>Prefer to talk directly?</span>
+              <a href="https://cal.com/safibase/discovery-call-zoom" target="_blank" rel="noopener noreferrer">
+                Book a Discovery Call →
+              </a>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Form - Below */}
         <div className="contact-form-panel" style={{
           maxWidth: 680, 
           margin: '0 auto',
@@ -1187,19 +1205,20 @@ function ContactPage() {
               <div style={{width:68,height:68,borderRadius:'50%',background:C.tealSoft,border:`2px solid ${C.teal}`,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 22px'}}>
                 <CheckCircle size={28} color={C.teal}/>
               </div>
-              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,marginBottom:10}}>Message Sent!</h3>
-              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:15}}>Your inquiry has been received.</p>
+              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,marginBottom:10}}>{isProject ? 'Thanks for telling us about your project.' : 'Thanks for getting in touch.'}</h3>
+              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:15}}>{isProject ? 'We’ll review your details and follow up by email to discuss next steps.' : 'Your message has been received. We’ll get back to you by email.'}</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{display:'flex',flexDirection:'column',gap:24}}>
-              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,margin:'0 0 8px'}}>Project Inquiry</h3>
-              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:14,lineHeight:1.7,marginTop:-12}}>Fields marked with * are required.</p>
+              <h2 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,margin:'0 0 8px'}}>{isProject ? 'Project details' : 'Send a message'}</h2>
+              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:14,lineHeight:1.7,marginTop:-12}}>{isProject ? 'Tell us what you’re looking for. Required fields are marked *.' : 'We’re happy to answer general questions about SafiBase and our services.'}</p>
 
               {[
-                {id:'name', label:'Full Name', type:'text', placeholder:'Your full name', required:true},
-                {id:'business', label:'Business Name', type:'text', placeholder:'Your company or brand', required:false},
-                {id:'email', label:'Email Address', type:'email', placeholder:'your@email.com', required:true},
-              ].map(f => (
+                {id:'name', label:'Name', type:'text', placeholder:'Your name', required:true},
+                {id:'business', label:'Business Name', type:'text', placeholder:'Your business name', required:false},
+                {id:'email', label:'Email Address', type:'email', placeholder:'you@example.com', required:true},
+                {id:'phone', label:'Phone Number (optional)', type:'tel', placeholder:'Your phone number', required:false},
+              ].filter(field => isProject || field.id === 'name' || field.id === 'email').map(f => (
                 <div key={f.id}>
                   <label htmlFor={f.id} style={lbl}>
                     {f.label}{f.required && <span style={{color:C.teal}}> *</span>}
@@ -1207,10 +1226,10 @@ function ContactPage() {
                   <input 
                     id={f.id}
                     name={f.id}
-                    autoComplete={f.id === 'name' ? 'name' : f.id === 'business' ? 'organization' : 'email'}
+                    autoComplete={f.id === 'name' ? 'name' : f.id === 'business' ? 'organization' : f.id === 'phone' ? 'tel' : 'email'}
                     type={f.type} 
                     minLength={f.id === 'name' ? 2 : undefined}
-                    maxLength={f.id === 'name' || f.id === 'business' ? 120 : undefined}
+                    maxLength={f.id === 'name' || f.id === 'business' ? 120 : f.id === 'phone' ? 40 : undefined}
                     placeholder={f.placeholder} 
                     required={f.required}
                     value={form[f.id as keyof typeof form] || ''}
@@ -1222,52 +1241,54 @@ function ContactPage() {
                 </div>
               ))}
 
-              <div>
-                <label htmlFor="service" style={lbl}>Type of service required <span style={{color:C.teal}}> *</span></label>
-                <select 
-                  id="service"
-                  name="service"
-                  required
-                  value={form.service}
-                  onChange={e => setForm({...form, service: e.target.value})}
-                  style={{...inp}}
-                >
-                  <option value="">Select an option…</option>
-                  {['Business Website','Business Automation','Digital Business System','Website Redesign','Not Sure — Help Me Decide']
-                    .map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-              </div>
+              {isProject && (
+                <>
+                  <div>
+                    <label htmlFor="businessType" style={lbl}>Business Type <span style={{color:C.teal}}> *</span></label>
+                    <select id="businessType" name="businessType" required value={form.businessType} onChange={e=>setForm({...form,businessType:e.target.value})} style={inp}>
+                      <option value="">Choose your business type…</option>
+                      {['Cleaning business','Contractor or home services','Salon or beauty business','Consultant or independent service','Other local business'].map(option=><option key={option} value={option}>{option}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="service" style={lbl}>Service Required <span style={{color:C.teal}}> *</span></label>
+                    <select id="service" name="service" required value={form.service} onChange={e=>setForm({...form,service:e.target.value})} style={inp}>
+                      <option value="">Choose a service…</option>
+                      {['Website Design','Website Redesign','Website Maintenance','Not Sure'].map(option=><option key={option} value={option}>{option}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="currentWebsite" style={lbl}>Existing Website (optional)</label>
+                    <input id="currentWebsite" name="currentWebsite" type="url" maxLength={300} placeholder="https://yourwebsite.com" value={form.currentWebsite} onChange={e=>setForm({...form,currentWebsite:e.target.value})} style={inp} />
+                  </div>
+                  <div>
+                    <label htmlFor="timeline" style={lbl}>Desired Timeline (optional)</label>
+                    <select id="timeline" name="timeline" value={form.timeline} onChange={e=>setForm({...form,timeline:e.target.value})} style={inp}>
+                      <option value="">Select a timeline…</option>
+                      {['As soon as practical','Within 1 month','1–3 months','Flexible'].map(option=><option key={option} value={option}>{option}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="budget" style={lbl}>Budget Range (optional)</label>
+                    <input id="budget" name="budget" type="text" maxLength={120} placeholder="Share a preferred range or leave blank" value={form.budget} onChange={e=>setForm({...form,budget:e.target.value})} style={inp} />
+                  </div>
+                  <div className="inquiry-honeypot" aria-hidden="true">
+                    <label htmlFor="honeypot">Leave this field empty</label>
+                    <input id="honeypot" type="text" name="honeypot" tabIndex={-1} autoComplete="off" value={form.honeypot} onChange={e=>setForm({...form,honeypot:e.target.value})}/>
+                  </div>
+                </>
+              )}
 
               <div>
-                <label htmlFor="budget" style={lbl}>Estimated budget <span style={{color:C.teal}}> *</span></label>
-                <select
-                  id="budget"
-                  name="budget"
-                  required
-                  value={form.budget}
-                  onChange={e => setForm({...form, budget: e.target.value})}
-                  style={{...inp}}
-                >
-                  <option value="">Select a range…</option>
-                  {['Under $1,500','$1,500–$3,000','$3,000–$7,500','$7,500–$15,000','Over $15,000','Not sure yet'].map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-              </div>
-
-              <div style={{position:'absolute',left:-10000,width:1,height:1,overflow:'hidden'}} aria-hidden="true">
-                <label>Leave this field empty</label>
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/>
-              </div>
-
-              <div>
-                <label htmlFor="message" style={lbl}>Project description <span style={{color:C.teal}}> *</span></label>
+                <label htmlFor="message" style={lbl}>{isProject ? 'Brief Project Description' : 'Message'} <span style={{color:C.teal}}> *</span></label>
                 <textarea 
                   id="message"
                   name="message"
                   required 
                   minLength={10}
-                  maxLength={5000}
+                  maxLength={isProject ? 4000 : 5000}
                   rows={5} 
-                  placeholder="Describe your business, the problem you want to solve and what a successful result would look like..."
+                  placeholder={isProject ? 'What would you like your website to help your business do?' : 'How can we help?'}
                   value={form.message} 
                   onChange={e => setForm({...form, message: e.target.value})}
                   style={{...inp, resize:'vertical', minHeight:140}}
@@ -1279,8 +1300,8 @@ function ContactPage() {
               {(status === 'error' || status === 'email-error') && (
                 <p role="alert" aria-live="assertive" style={{color:'#e05a5a',fontSize:13,fontFamily:"'DM Sans',sans-serif",background:'#fff0f0',border:'1px solid #f8c0c0',borderRadius:8,padding:'10px 14px',margin:0}}>
                   {status === 'email-error'
-                    ? <>Your inquiry was recorded, but we couldn't confirm the email notification. Please also email <a href="mailto:eunice.gwanja@gmail.com" style={{color:'inherit',fontWeight:700}}>eunice.gwanja@gmail.com</a>.</>
-                    : <>We couldn't submit your inquiry. Please try again or email <a href="mailto:eunice.gwanja@gmail.com" style={{color:'inherit',fontWeight:700}}>eunice.gwanja@gmail.com</a>.</>}
+                    ? <>Your message was recorded, but we couldn’t confirm the email notification. Please also email <a href="mailto:hello@safibase.ca" style={{color:'inherit',fontWeight:700}}>hello@safibase.ca</a>.</>
+                    : <>We couldn’t submit your message. Please try again or email <a href="mailto:hello@safibase.ca" style={{color:'inherit',fontWeight:700}}>hello@safibase.ca</a>.</>}
                 </p>
               )}
 
@@ -1290,35 +1311,85 @@ function ContactPage() {
                 className="teal-btn" 
                 style={{padding:'16px',borderRadius:12,fontSize:15,justifyContent:'center',opacity:status==='submitting' ? 0.6 : 1}}
               >
-                {status==='submitting' ? 'Sending…' : <>Send Message <Send size={16}/></>}
+                {status==='submitting' ? 'Sending…' : <>{isProject ? 'Send Project Inquiry' : 'Send Message'} <Send size={16}/></>}
               </button>
             </form>
           )}
         </div>
+        <div className="inquiry-crosslink">
+          <span>{isProject ? 'Have a general question instead?' : 'Ready to talk about a website project?'}</span>
+          <button type="button" className="studio-text-link" onClick={()=>setPage(isProject ? 'contact' : 'start-project')}>
+            {isProject ? 'Go to Contact' : 'Start a Project'} <ArrowRight size={15}/>
+          </button>
+        </div>
       </div>
 
       
-    </div>
+    </main>
   );
+}
+
+function ContactPage({ setPage }: PageProps) {
+  return <InquiryPage mode="contact" setPage={setPage}/>;
+}
+
+function StartProjectPage({ setPage }: PageProps) {
+  return <InquiryPage mode="project" setPage={setPage}/>;
+}
+
+function pageFromHash(): PageName {
+  const route = window.location.hash.replace(/^#\/?/, '').split('/')[0];
+  if (route === 'work' || route === 'about' || route === 'contact' || route === 'start-project') return route;
+  return 'home';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // ROOT
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function App() {
-  const [page, setPage] = useState('home');
+  const [page, setPage] = useState<PageName>(() => pageFromHash());
+  const navigate = (target: PageTarget) => {
+    const route = target === 'services' ? 'services' : target;
+    const nextPage: PageName = target === 'services' ? 'home' : target;
+    const nextHash = `#/${route}`;
+    if (window.location.hash !== nextHash) window.history.pushState(null, '', nextHash);
+    setPage(nextPage);
+    if (target === 'services') {
+      window.setTimeout(() => document.getElementById('services')?.scrollIntoView({behavior:'smooth'}), 50);
+    } else if (page === nextPage) {
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  };
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setPage(pageFromHash());
+      if (window.location.hash === '#/services') {
+        window.setTimeout(() => document.getElementById('services')?.scrollIntoView({behavior:'smooth'}), 50);
+      }
+    };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    syncRoute();
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
   useEffect(() => { window.scrollTo({top:0, behavior:'instant'}); }, [page]);
 
   return (
     <>
       <style>{GS}</style>
       <ProgressBar/>
-      <Nav page={page} setPage={setPage}/>
-      {page==='home'    && <HomePage    setPage={setPage}/>}
-      {page==='about'   && <AboutPage   setPage={setPage}/>} 
-      {page==='work'    && <WorkPage    setPage={setPage}/>}
-      {page==='contact' && <ContactPage/>}
-      <Footer setPage={setPage}/>
+      <Nav page={page} setPage={navigate}/>
+      {page==='home'    && <HomePage    setPage={navigate}/>}
+      {page==='about'   && <AboutPage   setPage={navigate}/>}
+      {page==='work'    && <WorkPage    setPage={navigate}/>}
+      {page==='contact' && <ContactPage setPage={navigate}/>}
+      {page==='start-project' && <StartProjectPage setPage={navigate}/>}
+      <Footer setPage={navigate}/>
     </>
   );
 }

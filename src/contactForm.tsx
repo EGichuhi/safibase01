@@ -1,5 +1,4 @@
 import { useState } from "react";
-import emailjs from "emailjs-com";
 
 const ContactForm = () => {
   // State to store form input values
@@ -15,32 +14,27 @@ const ContactForm = () => {
   };
 
   // Handle form submission
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); // Prevent page refresh
 
-    emailjs
-    .send(
-      'service_na3b4wf', // Replace with your EmailJS service ID
-      'template_2nwg3js', // Replace with your EmailJS template ID
-      {
-        ...formData,
-        to_email: "eunice.gwanja@gmail.com",
-        recipient_email: "eunice.gwanja@gmail.com",
-        reply_to: formData.email,
-      }, // Form data
-      '0SNuaG2e5ClvIb1n4' // Replace with your EmailJS public key
-    )
-      .then(
-        (response) => {
-          console.log("Success!", response.status, response.text);
-          alert("Message sent successfully!");
-          setFormData({ name: "", email: "", message: "" });
-        },
-        (error) => {
-          console.log("Failed...", error);
-          alert("Failed to send message. Please email eunice.gwanja@gmail.com.");
-        }
-      );
+    try {
+      const response = await fetch("https://tight-pine-7611website-inquiry-handler.ewgichuh.workers.dev/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...formData,
+          to_email: "hello@safibase.ca",
+          recipient_email: "hello@safibase.ca",
+          reply_to: formData.email,
+        }),
+      });
+      if (!response.ok) throw new Error(`Message delivery failed: ${response.status}`);
+      alert("Message sent successfully!");
+      setFormData({ name: "", email: "", message: "" });
+    } catch (error) {
+      console.error("Message delivery failed:", error);
+      alert("Failed to send message. Please email hello@safibase.ca.");
+    }
   };
 
   return (
@@ -84,6 +78,9 @@ const ContactForm = () => {
       >
         Send Message
       </button>
+      <p className="text-sm text-gray-600">
+        Or email <a href="mailto:hello@safibase.ca">hello@safibase.ca</a>
+      </p>
     </form>
   );
 };

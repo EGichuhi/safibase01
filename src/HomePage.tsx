@@ -1,92 +1,118 @@
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Check,
   Code2,
-  Layers3,
-  Workflow,
+  Paintbrush,
+  Wrench,
 } from 'lucide-react';
 import { useEffect, type CSSProperties } from 'react';
 
 type HomePageProps = {
-  setPage: (page: string) => void;
+  setPage: (page: 'home' | 'work' | 'about' | 'contact' | 'start-project' | 'services') => void;
 };
 
 const services = [
   {
     number: '01',
-    title: 'Websites with a point of view.',
+    title: 'Website Design & Development',
+    audience: 'For businesses starting from scratch.',
     description:
-      'A thoughtful website makes your value clear before the first conversation. We bring strategy, content and custom design together to build an experience that feels like your business—and makes the next step easy.',
+      'Build a professional online home that explains what you do, earns trust and gives customers a clear way to get in touch.',
     image: '/service-web-design.svg',
     imageAlt: 'Responsive website concept shown across desktop and mobile layouts',
-    tags: ['Strategy & structure', 'Web design', 'Development', 'Responsive builds'],
     icon: <Code2 size={20} />,
+    deliverables: ['Custom design', 'Mobile-ready pages', 'Contact forms & basic SEO', 'Launch support'],
   },
   {
     number: '02',
-    title: 'Less admin. Better flow.',
+    title: 'Website Redesign',
+    audience: 'For businesses ready to improve an existing site.',
     description:
-      'The best automation is the kind you barely notice. We connect forms, bookings, notifications and the tools you already use, so fewer details fall through the cracks.',
-    image: '/service-automation.svg',
-    imageAlt: 'Illustrated customer inquiry moving through a connected workflow',
-    tags: ['Forms & lead capture', 'Bookings', 'Workflow automation', 'Integrations'],
-    icon: <Workflow size={20} />,
+      'Make your current website easier to use, more effective on mobile and better at presenting your services.',
+    image: '/service-web-design.svg',
+    imageAlt: 'Responsive website design illustration for a small business',
+    icon: <Paintbrush size={20} />,
+    deliverables: ['Modern visual design', 'Clearer navigation', 'Stronger service pages', 'Usability improvements'],
   },
   {
     number: '03',
-    title: 'Useful systems, made personal.',
+    title: 'Website Maintenance & Support',
+    audience: 'For businesses that need a reliable website partner.',
     description:
-      'Bring customer details and day-to-day information into a place your team can actually use. From lightweight CRMs to clear dashboards, every part is shaped around how you work.',
-    image: '/service-business-systems.svg',
-    imageAlt: 'Business dashboard concept with customer records and performance charts',
-    tags: ['CRM & customer tracking', 'Dashboards', 'Data organization', 'Custom tools'],
-    icon: <Layers3 size={20} />,
+      'Keep your website current and working with practical updates and help when you need a change.',
+    image: '/kariukisocial.webp',
+    imageAlt: 'Website preview representing ongoing website support',
+    icon: <Wrench size={20} />,
+    deliverables: ['Content & image updates', 'Link and form checks', 'Minor design changes', 'Ongoing support'],
   },
+];
+
+const audiences = [
+  'Cleaning companies',
+  'Contractors & home services',
+  'Salons & beauty businesses',
+  'Consultants & local businesses',
 ];
 
 const projects = [
   {
     name: 'Kaloga Drywall',
-    type: 'Business website · Published',
+    type: 'Published business website',
     image: '/kaloga.webp',
-    alt: 'Kaloga Drywall website homepage design',
-    description:
-      'A clear digital home for a local trade business—bringing services, project imagery and a direct quote request into one easy-to-navigate experience.',
+    alt: 'Kaloga Drywall website homepage',
+    description: 'A clear website for a drywall business, with service information and a direct way to request a quote.',
     href: 'https://egichuhi.github.io/kaloga-drywall/',
     label: 'Visit live site',
-    className: 'studio-project-feature',
   },
   {
     name: 'Kariuki Socials',
-    type: 'Personal brand · Website',
+    type: 'Live website project',
     image: '/kariukisocial.webp',
-    alt: 'Kariuki Socials website homepage design',
-    description:
-      'An editorial-led web presence for coaching, community work and professional services.',
+    alt: 'Kariuki Socials website homepage',
+    description: 'An editorial-style website presenting coaching, community work and professional services.',
     href: 'https://www.jackiekariuki.ca',
     label: 'Visit live site',
-    className: '',
   },
   {
-    name: 'Connected Business',
-    type: 'Interface concept · Studio sample',
-    image: '/service-business-systems.svg',
-    alt: 'Business dashboard interface concept',
-    description:
-      'A sample direction for bringing customer activity, day-to-day operations and useful data into one calm workspace.',
+    name: 'Local Service Website',
+    type: 'Concept demonstration',
+    image: '/service-web-design.svg',
+    alt: 'Concept illustration for a local service business website',
+    description: 'A clearly labelled concept exploring how a small service business can present its work and invite inquiries.',
     href: '',
-    label: 'Concept project',
-    className: '',
+    label: 'Concept only',
   },
 ];
 
 const process = [
-  ['01', 'Get to know the business', 'We learn about your customers, goals and the everyday problems the project needs to solve.'],
-  ['02', 'Make a clear plan', 'We agree on the scope, priorities, deliverables and a realistic route from idea to launch.'],
-  ['03', 'Design and build', 'We shape the experience, build it for real-world use and check in with you at the important moments.'],
-  ['04', 'Launch with confidence', 'We test, polish and hand over a solution you can understand and keep moving forward.'],
+  ['01', 'Tell us about your business', 'Share what you do, who you serve and what you want your website to help you achieve.'],
+  ['02', 'Discuss your requirements', 'We talk through your needs, priorities, timeline and a practical scope for the work.'],
+  ['03', 'Design and develop', 'We create your website and keep you involved as the pages and content take shape.'],
+  ['04', 'Review, launch and support', 'We test the site, help launch it and can support updates after it goes live.'],
+];
+
+const faqs = [
+  {
+    question: 'How does the process work?',
+    answer: 'We start with a conversation about your business and customers, agree on the scope, then design, build and review the website together before launch.',
+  },
+  {
+    question: 'How long does a website take?',
+    answer: 'Timing depends on the number of pages, the content available and the features needed. We’ll provide a realistic timeline after discussing your project.',
+  },
+  {
+    question: 'Can you redesign my existing website?',
+    answer: 'Yes. We can review what is working, identify what needs improvement and redesign the site around your current business goals.',
+  },
+  {
+    question: 'Do you offer ongoing maintenance?',
+    answer: 'Yes. Support can include content and image updates, basic checks, broken-link and form testing, and minor design changes.',
+  },
+  {
+    question: 'How do I get a quote?',
+    answer: 'Tell us a little about your business and what you need. We’ll discuss the requirements and provide a quote based on the scope of the project.',
+  },
 ];
 
 function HomePage({ setPage }: HomePageProps) {
@@ -94,7 +120,7 @@ function HomePage({ setPage }: HomePageProps) {
     const revealElements = Array.from(document.querySelectorAll<HTMLElement>('.studio-reveal'));
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
       revealElements.forEach(element => element.classList.add('is-visible'));
       return;
     }
@@ -108,67 +134,97 @@ function HomePage({ setPage }: HomePageProps) {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
     );
 
     revealElements.forEach(element => observer.observe(element));
     return () => observer.disconnect();
   }, []);
 
+  const scrollToServices = () => setPage('services');
+
   return (
     <main className="studio-home">
       <section className="studio-hero">
         <div className="studio-shell studio-hero-copy">
-          <div className="studio-eyebrow studio-hero-reveal studio-hero-reveal-one"><span /> Independent digital studio · Toronto & beyond</div>
+          <div className="studio-eyebrow studio-hero-reveal studio-hero-reveal-one">
+            <span /> Website design for Toronto & GTA small businesses
+          </div>
           <div className="studio-hero-heading">
-            <h1 className="studio-hero-reveal studio-hero-reveal-two">Good work deserves a <em>great website.</em></h1>
+            <h1 className="studio-hero-reveal studio-hero-reveal-two">
+              Websites that help <em>small businesses grow.</em>
+            </h1>
             <div className="studio-hero-aside studio-hero-reveal studio-hero-reveal-three">
-              <p>We design and build digital experiences that help ambitious businesses show up, work smarter and grow with confidence.</p>
-              <button className="studio-link-button" onClick={() => setPage('contact')}>
-                Tell us what you’re building <ArrowUpRight size={17} />
-              </button>
+              <p>
+                We help small businesses build a stronger online presence through professional,
+                modern websites that make it easier for customers to discover their services,
+                understand what they offer, and get in touch.
+              </p>
+              <div className="studio-hero-actions">
+                <button className="studio-button-primary" onClick={() => setPage('start-project')}>
+                  Start a Project <ArrowRight size={16} />
+                </button>
+                <button className="studio-button-secondary" onClick={scrollToServices}>
+                  Explore Our Services <ArrowUpRight size={16} />
+                </button>
+              </div>
             </div>
           </div>
           <div className="studio-hero-art studio-hero-reveal studio-hero-reveal-four">
             <img
               className="studio-hero-main-image"
-              src="/kariukisocial.webp"
-              alt="Website design project for Kariuki Socials"
+              src="/kaloga.webp"
+              alt="Published website project for Kaloga Drywall"
               fetchPriority="high"
             />
             <div className="studio-hero-art-label">
-              <span>Selected digital work</span>
-              <span>01 — 03</span>
+              <span>Small-business websites</span>
+              <span>Toronto · GTA</span>
             </div>
             <div className="studio-hero-float">
-              <img src="/kaloga.webp" alt="" />
-              <div><span>Made to work beautifully.</span><small>Design · Development · Systems</small></div>
+              <img src="/kariukisocial.webp" alt="" />
+              <div><span>Clear, useful, made for your customers.</span><small>Design · Development · Support</small></div>
               <ArrowUpRight size={18} />
             </div>
           </div>
-          <a className="studio-scroll-cue studio-hero-reveal studio-hero-reveal-five" href="#studio-intro"><span>Scroll to explore</span><ArrowDown size={15} /></a>
         </div>
       </section>
 
-      <section className="studio-intro" id="studio-intro">
-        <div className="studio-shell studio-intro-grid">
-          <div className="studio-reveal studio-reveal-left">
-            <p className="studio-kicker">A small studio for big ideas</p>
-            <h2>Make your first impression <em>count.</em></h2>
+      <section className="studio-intro" id="why-safibase">
+        <div className="studio-shell">
+          <div className="studio-intro-grid">
+            <div className="studio-reveal studio-reveal-left">
+              <p className="studio-kicker">A better first impression</p>
+              <h2>Make it easy to see why customers should <em>choose you.</em></h2>
+            </div>
+            <div className="studio-intro-copy studio-reveal studio-reveal-right">
+              <p>
+                A professional website helps your business look credible and gives people a clear
+                place to understand your services before they call or visit.
+              </p>
+              <p>
+                We focus on the things that matter day to day: a mobile-friendly experience,
+                straightforward service information, and simple ways for customers to make an inquiry.
+              </p>
+            </div>
           </div>
-          <div className="studio-intro-copy studio-reveal studio-reveal-right">
-            <p>
-              Your website is often the first place people meet your business. It should make
-              what you do easy to understand, show why it matters and guide people toward a
-              confident next step.
-            </p>
-            <p>
-              SafiBase brings thoughtful design and practical technology together—from a
-              polished website to the simple systems that keep your work moving behind it.
-            </p>
-            <button className="studio-text-link" onClick={() => setPage('about')}>
-              A little about SafiBase <ArrowUpRight size={16} />
-            </button>
+          <div className="studio-benefit-grid">
+            {[
+              ['Build credibility', 'Present your business clearly and professionally.'],
+              ['Work on every screen', 'Give mobile, tablet and desktop visitors a comfortable experience.'],
+              ['Explain your services', 'Help customers quickly understand what you offer.'],
+              ['Make inquiries easier', 'Give people a clear next step to contact you.'],
+            ].map(([title, description], index) => (
+              <article
+                className="studio-benefit studio-reveal studio-reveal-up"
+                style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
+                key={title}
+              >
+                <span>0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -177,10 +233,10 @@ function HomePage({ setPage }: HomePageProps) {
         <div className="studio-shell">
           <div className="studio-section-heading studio-reveal studio-reveal-up">
             <div>
-              <p className="studio-kicker">What we do</p>
-              <h2>Digital, with <em>purpose.</em></h2>
+              <p className="studio-kicker">How we can help</p>
+              <h2>Website services for <em>real business needs.</em></h2>
             </div>
-            <p>Good design is more than a nice first look. It connects your brand, your customers and the work that happens every day.</p>
+            <p>From a new website to ongoing help, get practical support that fits your business and your customers.</p>
           </div>
           <div className="studio-service-list">
             {services.map((service, index) => (
@@ -191,14 +247,14 @@ function HomePage({ setPage }: HomePageProps) {
                 </div>
                 <div className={`studio-service-copy studio-reveal ${index % 2 ? 'studio-reveal-right' : 'studio-reveal-left'}`}>
                   <div className="studio-service-icon">{service.icon}</div>
-                  <p className="studio-kicker">{service.number} / {service.number === '01' ? 'Web design & development' : service.number === '02' ? 'Automation' : 'Digital systems'}</p>
+                  <p className="studio-kicker">{service.audience}</p>
                   <h3>{service.title}</h3>
                   <p className="studio-service-description">{service.description}</p>
                   <ul>
-                    {service.tags.map(tag => <li key={tag}><Check size={14} />{tag}</li>)}
+                    {service.deliverables.map(item => <li key={item}><Check size={14} />{item}</li>)}
                   </ul>
-                  <button className="studio-text-link" onClick={() => setPage('contact')}>
-                    Explore this service <ArrowUpRight size={16} />
+                  <button className="studio-text-link" onClick={() => setPage('start-project')}>
+                    Discuss this service <ArrowUpRight size={16} />
                   </button>
                 </div>
               </article>
@@ -207,12 +263,74 @@ function HomePage({ setPage }: HomePageProps) {
         </div>
       </section>
 
-      <section className="studio-process">
+      <section className="studio-fit" id="who-we-help">
+        <div className="studio-shell studio-fit-grid">
+          <div className="studio-reveal studio-reveal-left">
+            <p className="studio-kicker">Who we help</p>
+            <h2>Local businesses, ready to show up <em>online.</em></h2>
+          </div>
+          <div className="studio-fit-copy studio-reveal studio-reveal-right">
+            <p>Whether you need your first website or a better version of the one you have, we’ll keep the work practical and personal.</p>
+            <div className="studio-fit-list">
+              {audiences.map((item, index) => (
+                <div key={item}>
+                  <span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={17} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="studio-work" id="work">
+        <div className="studio-shell">
+          <div className="studio-section-heading studio-reveal studio-reveal-up">
+            <div>
+              <p className="studio-kicker">Our work</p>
+              <h2>Websites made with <em>care.</em></h2>
+            </div>
+            <button className="studio-text-link" onClick={() => setPage('work')}>
+              View selected work <ArrowUpRight size={16} />
+            </button>
+          </div>
+          <div className="studio-project-grid">
+            {projects.map((project, index) => (
+              <article
+                className={`studio-project${index === 0 ? ' studio-project-feature' : ''} studio-reveal studio-reveal-up`}
+                style={{ '--reveal-delay': `${index * 90}ms` } as CSSProperties}
+                key={project.name}
+              >
+                {project.href ? (
+                  <a className="studio-project-image" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`${project.label}: ${project.name}`}>
+                    <img src={project.image} alt={project.alt} loading="lazy" decoding="async" />
+                    <span className="studio-project-open"><ArrowUpRight size={20} /></span>
+                  </a>
+                ) : (
+                  <div className="studio-project-image">
+                    <img src={project.image} alt={project.alt} loading="lazy" decoding="async" />
+                    <span className="studio-project-open">Concept</span>
+                  </div>
+                )}
+                <div className="studio-project-meta">
+                  <div>
+                    <p className="studio-kicker">{project.type}</p>
+                    <h3>{project.name}</h3>
+                  </div>
+                  {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer">{project.label} <ArrowUpRight size={15} /></a>}
+                </div>
+                <p className="studio-project-description">{project.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="studio-process" id="process">
         <div className="studio-shell">
           <div className="studio-process-heading studio-reveal studio-reveal-up">
-            <p className="studio-kicker">A clear path from idea to launch</p>
-            <h2>Good work comes from <em>good process.</em></h2>
-            <p>No mystery, no unnecessary layers. Just a considered process that keeps the work focused and you in the loop.</p>
+            <p className="studio-kicker">A clear process</p>
+            <h2>From first conversation to <em>launch.</em></h2>
+            <p>You’ll know what comes next, what we need from you and how the work is progressing.</p>
           </div>
           <div className="studio-process-grid">
             {process.map(([number, title, description], index) => (
@@ -230,71 +348,54 @@ function HomePage({ setPage }: HomePageProps) {
         </div>
       </section>
 
-      <section className="studio-work" id="work">
-        <div className="studio-shell">
-          <div className="studio-section-heading studio-reveal studio-reveal-up">
-            <div>
-              <p className="studio-kicker">A few things we’ve made</p>
-              <h2>Selected <em>work.</em></h2>
-            </div>
-            <button className="studio-text-link" onClick={() => setPage('work')}>
-              View the full portfolio <ArrowUpRight size={16} />
-            </button>
+      <section className="studio-about" id="about-safibase">
+        <div className="studio-shell studio-about-grid">
+          <div className="studio-about-image studio-reveal studio-reveal-left">
+            <img src="/eunice-pro.jpeg" alt="Eunice Gichuhi, founder of SafiBase" loading="lazy" decoding="async" />
           </div>
-          <div className="studio-project-grid">
-            {projects.map((project, index) => (
-              <article
-                className={`studio-project ${project.className} studio-reveal studio-reveal-up`}
-                style={{ '--reveal-delay': `${index * 90}ms` } as CSSProperties}
-                key={project.name}
-              >
-                <a className="studio-project-image" href={project.href || undefined} target={project.href ? '_blank' : undefined} rel={project.href ? 'noopener noreferrer' : undefined} aria-label={project.href ? `${project.label}: ${project.name}` : undefined}>
-                  <img src={project.image} alt={project.alt} loading="lazy" decoding="async" />
-                  <span className="studio-project-open">{project.href ? <ArrowUpRight size={20} /> : 'Concept'}</span>
-                </a>
-                <div className="studio-project-meta">
-                  <div>
-                    <p className="studio-kicker">{project.type}</p>
-                    <h3>{project.name}</h3>
-                  </div>
-                  {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer">{project.label} <ArrowUpRight size={15} /></a>}
-                </div>
-                <p className="studio-project-description">{project.description}</p>
-              </article>
-            ))}
+          <div className="studio-about-copy studio-reveal studio-reveal-right">
+            <p className="studio-kicker">About SafiBase</p>
+            <h2>A thoughtful website partner for <em>small business.</em></h2>
+            <p>
+              I’m Eunice, founder of SafiBase. I work with small businesses in Toronto and the GTA
+              to make their online presence clearer, more professional and easier for customers to use.
+            </p>
+            <p>
+              The process is approachable and practical: understand your business, focus on what
+              customers need to know, then build and support a website that does its job.
+            </p>
+            <button className="studio-text-link" onClick={() => setPage('about')}>
+              More about SafiBase <ArrowUpRight size={16} />
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="studio-fit">
-        <div className="studio-shell studio-fit-grid">
+      <section className="studio-faq" id="faq">
+        <div className="studio-shell studio-faq-grid">
           <div className="studio-reveal studio-reveal-left">
-            <p className="studio-kicker">Made for people building something</p>
-            <h2>Small teams.<br /><em>Big ambition.</em></h2>
+            <p className="studio-kicker">Questions, answered</p>
+            <h2>Good to know before we <em>begin.</em></h2>
           </div>
-          <div className="studio-fit-copy studio-reveal studio-reveal-right">
-            <p>We work best with people who care about their craft and want their digital presence to reflect it.</p>
-            <div className="studio-fit-list">
-              {['Local and service businesses', 'Independent professionals', 'Growing teams and startups', 'Community-focused organizations'].map((item, index) => (
-                <div
-                  className="studio-reveal studio-reveal-up"
-                  style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
-                  key={item}
-                >
-                  <span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={17} />
-                </div>
-              ))}
-            </div>
+          <div className="studio-faq-list studio-reveal studio-reveal-right">
+            {faqs.map(item => (
+              <details key={item.question}>
+                <summary>{item.question}<span aria-hidden="true">+</span></summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="studio-contact">
         <div className="studio-shell studio-contact-inner">
-          <p className="studio-kicker studio-reveal studio-reveal-up">Have something in mind?</p>
-          <h2 className="studio-reveal studio-reveal-up">Let’s make your next<br /><em>move a good one.</em></h2>
-          <p className="studio-reveal studio-reveal-up">Tell us what you’re working on. We’ll help you find a thoughtful, practical way forward.</p>
-          <button className="studio-reveal studio-reveal-up" onClick={() => setPage('contact')}>Start a conversation <ArrowRight size={17} /></button>
+          <p className="studio-kicker studio-reveal studio-reveal-up">Ready when you are</p>
+          <h2 className="studio-reveal studio-reveal-up">Let’s make your website work <em>harder.</em></h2>
+          <p className="studio-reveal studio-reveal-up">Tell us what your business needs. We’ll talk through a practical next step.</p>
+          <button className="studio-reveal studio-reveal-up" onClick={() => setPage('start-project')}>
+            Start a Project <ArrowRight size={17} />
+          </button>
           <span className="studio-contact-mark" aria-hidden="true">S.</span>
         </div>
       </section>
