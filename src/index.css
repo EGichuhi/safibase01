@@ -1577,6 +1577,22 @@ video.hero-background {
   overflow: hidden;
 }
 
+.contact-inquiry-page .contact-hero-band > div {
+  text-align: center;
+}
+
+.contact-inquiry-page .contact-hero-band p {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.inquiry-page input::placeholder,
+.inquiry-page textarea::placeholder,
+.inquiry-page select:invalid {
+  color: #7a827d;
+  opacity: 1;
+}
+
 .inquiry-page input:focus-visible,
 .inquiry-page textarea:focus-visible,
 .inquiry-page select:focus-visible {

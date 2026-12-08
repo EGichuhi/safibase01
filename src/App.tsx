@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import HomePage from './HomePage';
 
-type PageName = 'home' | 'work' | 'about' | 'contact' | 'start-project';
+type PageName = 'home' | 'services' | 'work' | 'about' | 'contact' | 'start-project';
 type PageTarget = PageName | 'services';
 
 type PageProps = {
@@ -1043,7 +1043,7 @@ function InquiryPage({ mode, setPage }: {mode:'contact'|'project'; setPage:PageP
     if (form.honeypot) return;
     if (submittingRef.current) return;
     if (!form.name.trim() || !form.email.trim() || !form.message.trim() ||
-      (isProject && (!form.businessType || !form.service))) {
+      (isProject && !form.service)) {
       setStatus('error');
       return;
     }
@@ -1130,8 +1130,8 @@ function InquiryPage({ mode, setPage }: {mode:'contact'|'project'; setPage:PageP
     }
   };
   
-  const inp: React.CSSProperties = {width:'100%',borderRadius:10,border:`1.5px solid ${C.borderMed}`,background:'#fff',padding:'13px 16px',color:C.textDark,fontSize:14,fontFamily:"'DM Sans',sans-serif",outline:'none',boxSizing:'border-box',transition:'border-color 0.2s'};
-  const lbl: React.CSSProperties = {display:'block',color:C.textDim,fontSize:11,letterSpacing:'0.09em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif",fontWeight:600};
+  const inp: React.CSSProperties = {width:'100%',borderRadius:10,border:'1.5px solid #d8ddd9',background:'#fff',padding:'13px 16px',color:'#20231f',fontSize:14,fontFamily:"'DM Sans',sans-serif",outline:'none',boxSizing:'border-box',transition:'border-color 0.2s'};
+  const lbl: React.CSSProperties = {display:'block',color:'#566159',fontSize:11,letterSpacing:'0.09em',textTransform:'uppercase',marginBottom:8,fontFamily:"'DM Sans',sans-serif",fontWeight:600};
   const pageTitle = isProject ? 'Tell us about your project.' : 'Let’s talk.';
   const pageDescription = isProject
     ? 'Share a few details about your business and what you need. We’ll review your inquiry and follow up by email to discuss next steps.'
@@ -1204,20 +1204,18 @@ function InquiryPage({ mode, setPage }: {mode:'contact'|'project'; setPage:PageP
               <div style={{width:68,height:68,borderRadius:'50%',background:C.tealSoft,border:`2px solid ${C.teal}`,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 22px'}}>
                 <CheckCircle size={28} color={C.teal}/>
               </div>
-              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,marginBottom:10}}>{isProject ? 'Thanks for telling us about your project.' : 'Thanks for getting in touch.'}</h3>
-              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:15}}>{isProject ? 'We’ll review your details and follow up by email to discuss next steps.' : 'Your message has been received. We’ll get back to you by email.'}</p>
+              <h3 style={{fontFamily:"'Playfair Display',serif",color:'#20231f',fontSize:26,marginBottom:10}}>{isProject ? 'Thanks for telling us about your project.' : 'Thanks for getting in touch.'}</h3>
+              <p style={{color:'#5c625d',fontFamily:"'DM Sans',sans-serif",fontSize:15}}>{isProject ? 'We’ll review your details and follow up by email to discuss next steps.' : 'Your message has been received. We’ll get back to you by email.'}</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{display:'flex',flexDirection:'column',gap:24}}>
-              <h2 style={{fontFamily:"'Playfair Display',serif",color:C.textDark,fontSize:26,margin:'0 0 8px'}}>{isProject ? 'Project details' : 'Send a message'}</h2>
-              <p style={{color:C.textDim,fontFamily:"'DM Sans',sans-serif",fontSize:14,lineHeight:1.7,marginTop:-12}}>{isProject ? 'Tell us what you’re looking for. Required fields are marked *.' : 'We’re happy to answer general questions about SafiBase and our services.'}</p>
+              <h2 style={{fontFamily:"'Playfair Display',serif",color:'#20231f',fontSize:26,margin:'0 0 8px'}}>{isProject ? 'Project details' : 'Send a message'}</h2>
+              <p style={{color:'#5c625d',fontFamily:"'DM Sans',sans-serif",fontSize:14,lineHeight:1.7,marginTop:-12}}>{isProject ? 'Just four quick details so we can point you in the right direction.' : 'We’re happy to answer general questions about SafiBase and our services.'}</p>
 
               {[
                 {id:'name', label:'Name', type:'text', placeholder:'Your name', required:true},
-                {id:'business', label:'Business Name', type:'text', placeholder:'Your business name', required:false},
                 {id:'email', label:'Email Address', type:'email', placeholder:'you@example.com', required:true},
-                {id:'phone', label:'Phone Number (optional)', type:'tel', placeholder:'Your phone number', required:false},
-              ].filter(field => isProject || field.id === 'name' || field.id === 'email').map(f => (
+              ].map(f => (
                 <div key={f.id}>
                   <label htmlFor={f.id} style={lbl}>
                     {f.label}{f.required && <span style={{color:C.teal}}> *</span>}
@@ -1243,33 +1241,11 @@ function InquiryPage({ mode, setPage }: {mode:'contact'|'project'; setPage:PageP
               {isProject && (
                 <>
                   <div>
-                    <label htmlFor="businessType" style={lbl}>Business Type <span style={{color:C.teal}}> *</span></label>
-                    <select id="businessType" name="businessType" required value={form.businessType} onChange={e=>setForm({...form,businessType:e.target.value})} style={inp}>
-                      <option value="">Choose your business type…</option>
-                      {['Cleaning business','Contractor or home services','Salon or beauty business','Consultant or independent service','Other local business'].map(option=><option key={option} value={option}>{option}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="service" style={lbl}>Service Required <span style={{color:C.teal}}> *</span></label>
+                    <label htmlFor="service" style={lbl}>How can we help? <span style={{color:'#567966'}}> *</span></label>
                     <select id="service" name="service" required value={form.service} onChange={e=>setForm({...form,service:e.target.value})} style={inp}>
                       <option value="">Choose a service…</option>
-                      {['Website Design','Website Redesign','Website Maintenance','Not Sure'].map(option=><option key={option} value={option}>{option}</option>)}
+                      {['Website Design & Development','Website Redesign','Website Maintenance & Support','Not sure yet'].map(option=><option key={option} value={option}>{option}</option>)}
                     </select>
-                  </div>
-                  <div>
-                    <label htmlFor="currentWebsite" style={lbl}>Existing Website (optional)</label>
-                    <input id="currentWebsite" name="currentWebsite" type="url" maxLength={300} placeholder="https://yourwebsite.com" value={form.currentWebsite} onChange={e=>setForm({...form,currentWebsite:e.target.value})} style={inp} />
-                  </div>
-                  <div>
-                    <label htmlFor="timeline" style={lbl}>Desired Timeline (optional)</label>
-                    <select id="timeline" name="timeline" value={form.timeline} onChange={e=>setForm({...form,timeline:e.target.value})} style={inp}>
-                      <option value="">Select a timeline…</option>
-                      {['As soon as practical','Within 1 month','1–3 months','Flexible'].map(option=><option key={option} value={option}>{option}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="budget" style={lbl}>Budget Range (optional)</label>
-                    <input id="budget" name="budget" type="text" maxLength={120} placeholder="Share a preferred range or leave blank" value={form.budget} onChange={e=>setForm({...form,budget:e.target.value})} style={inp} />
                   </div>
                   <div className="inquiry-honeypot" aria-hidden="true">
                     <label htmlFor="honeypot">Leave this field empty</label>
@@ -1338,7 +1314,7 @@ function StartProjectPage({ setPage }: PageProps) {
 
 function pageFromHash(): PageName {
   const route = window.location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (route === 'work' || route === 'about' || route === 'contact' || route === 'start-project') return route;
+  if (route === 'services' || route === 'work' || route === 'about' || route === 'contact' || route === 'start-project') return route;
   return 'home';
 }
 
@@ -1349,7 +1325,7 @@ export default function App() {
   const [page, setPage] = useState<PageName>(() => pageFromHash());
   const navigate = (target: PageTarget) => {
     const route = target === 'services' ? 'services' : target;
-    const nextPage: PageName = target === 'services' ? 'home' : target;
+    const nextPage: PageName = target;
     const nextHash = `#/${route}`;
     if (window.location.hash !== nextHash) window.history.pushState(null, '', nextHash);
     setPage(nextPage);
@@ -1383,7 +1359,7 @@ export default function App() {
       <style>{GS}</style>
       <ProgressBar/>
       <Nav page={page} setPage={navigate}/>
-      {page==='home'    && <HomePage    setPage={navigate}/>}
+      {(page==='home' || page==='services') && <HomePage setPage={navigate}/>}
       {page==='about'   && <AboutPage   setPage={navigate}/>}
       {page==='work'    && <WorkPage    setPage={navigate}/>}
       {page==='contact' && <ContactPage setPage={navigate}/>}
