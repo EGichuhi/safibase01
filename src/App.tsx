@@ -840,6 +840,7 @@ function WorkPage({ setPage }: PageProps) {
   const projects: PortfolioProject[] = [
     {title:'Kaloga Drywall',year:'Published',type:'Business website · portfolio project',desc:'A published website for a drywall business, presenting its services and helping prospective customers take the next step.',image:'kaloga.webp',technologies:['HTML','CSS','JavaScript','Responsive design'],link:'https://egichuhi.github.io/kaloga-drywall/',category:'Web'},
     {title:'Kariuki Socials',year:'Website project',type:'Website · portfolio project',desc:'An editorial-style digital presence for coaching, social content and professional services.',image:'kariukisocial.webp',technologies:['React','Content design','Responsive UI'],link:'https://www.jackiekariuki.ca',category:'Web'},
+    {title:'Eunice Gichuhi Portfolio',year:'Published',type:'Personal website · portfolio project',desc:'A personal portfolio presenting professional experience, selected projects and a clear route for visitors to connect.',image:'portme.png',technologies:['Portfolio presentation','Professional profile','Responsive design'],link:'https://www.eunicegichuhi.site',category:'Web'},
     {title:'Local Service Website',year:'Concept demonstration',type:'Website concept · clearly labelled',desc:'A concept demonstrating a clear service-business homepage, service information and a direct inquiry path. This is a sample, not client work.',image:'service-web-design.svg',technologies:['Service presentation','Responsive layout','Inquiry flow'],link:'',category:'Web'},
   ];
 

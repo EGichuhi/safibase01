@@ -77,6 +77,16 @@ const projects = [
     capabilities: ['Personal brand', 'Content hierarchy', 'Responsive UI'],
   },
   {
+    name: 'Eunice Gichuhi Portfolio',
+    type: 'Published personal website',
+    image: '/portme.png',
+    alt: 'Eunice Gichuhi portfolio website portrait',
+    description: 'A personal portfolio presenting professional experience, selected projects and a clear route for visitors to connect.',
+    href: 'https://www.eunicegichuhi.site',
+    label: 'Visit live site',
+    capabilities: ['Portfolio presentation', 'Professional profile', 'Responsive design'],
+  },
+  {
     name: 'Local Service Website',
     type: 'Concept demonstration',
     image: '/service-web-design.svg',
