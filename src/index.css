@@ -1586,6 +1586,13 @@ video.hero-background {
   margin-left: auto;
 }
 
+.inquiry-page input,
+.inquiry-page textarea,
+.inquiry-page select {
+  color: #20231f !important;
+  -webkit-text-fill-color: #20231f;
+}
+
 .inquiry-page input::placeholder,
 .inquiry-page textarea::placeholder,
 .inquiry-page select:invalid {

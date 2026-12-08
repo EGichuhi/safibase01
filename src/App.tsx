@@ -1210,11 +1210,12 @@ function InquiryPage({ mode, setPage }: {mode:'contact'|'project'; setPage:PageP
           ) : (
             <form onSubmit={handleSubmit} style={{display:'flex',flexDirection:'column',gap:24}}>
               <h2 style={{fontFamily:"'Playfair Display',serif",color:'#20231f',fontSize:26,margin:'0 0 8px'}}>{isProject ? 'Project details' : 'Send a message'}</h2>
-              <p style={{color:'#5c625d',fontFamily:"'DM Sans',sans-serif",fontSize:14,lineHeight:1.7,marginTop:-12}}>{isProject ? 'Just four quick details so we can point you in the right direction.' : 'We’re happy to answer general questions about SafiBase and our services.'}</p>
+              <p style={{color:'#5c625d',fontFamily:"'DM Sans',sans-serif",fontSize:14,lineHeight:1.7,marginTop:-12}}>{isProject ? 'Just a few quick details so we can point you in the right direction.' : 'We’re happy to answer general questions about SafiBase and our services.'}</p>
 
               {[
                 {id:'name', label:'Name', type:'text', placeholder:'Your name', required:true},
                 {id:'email', label:'Email Address', type:'email', placeholder:'you@example.com', required:true},
+                {id:'phone', label:'Phone Number (optional)', type:'tel', placeholder:'Your phone number', required:false},
               ].map(f => (
                 <div key={f.id}>
                   <label htmlFor={f.id} style={lbl}>
