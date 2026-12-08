@@ -61,27 +61,30 @@ const projects = [
     type: 'Published business website',
     image: '/kaloga.webp',
     alt: 'Kaloga Drywall website homepage',
-    description: 'A clear website for a drywall business, with service information and a direct way to request a quote.',
+    description: 'A clear website for a drywall business, with structured services and a direct way to request a quote.',
     href: 'https://egichuhi.github.io/kaloga-drywall/',
     label: 'Visit live site',
+    capabilities: ['Responsive layout', 'Service structure', 'Quote inquiry'],
   },
   {
     name: 'Kariuki Socials',
     type: 'Live website project',
     image: '/kariukisocial.webp',
     alt: 'Kariuki Socials website homepage',
-    description: 'An editorial-style website presenting coaching, community work and professional services.',
+    description: 'An editorial-style website presenting coaching, community work and professional services with a polished personal brand.',
     href: 'https://www.jackiekariuki.ca',
     label: 'Visit live site',
+    capabilities: ['Personal brand', 'Content hierarchy', 'Responsive UI'],
   },
   {
     name: 'Local Service Website',
     type: 'Concept demonstration',
     image: '/service-web-design.svg',
     alt: 'Concept illustration for a local service business website',
-    description: 'A clearly labelled concept exploring how a small service business can present its work and invite inquiries.',
+    description: 'A clearly labelled concept showing how a small service business can present its work and guide visitors to an inquiry.',
     href: '',
     label: 'Concept only',
+    capabilities: ['Mobile-first layout', 'Service presentation', 'Inquiry flow'],
   },
 ];
 
@@ -152,13 +155,13 @@ function HomePage({ setPage }: HomePageProps) {
           </div>
           <div className="studio-hero-heading">
             <h1 className="studio-hero-reveal studio-hero-reveal-two">
-              Websites that help <em>small businesses grow.</em>
+              A better website. <em>A clearer path to customers.</em>
             </h1>
             <div className="studio-hero-aside studio-hero-reveal studio-hero-reveal-three">
               <p>
-                We help small businesses build a stronger online presence through professional,
-                modern websites that make it easier for customers to discover their services,
-                understand what they offer, and get in touch.
+                SafiBase designs and maintains professional websites for small businesses in
+                Toronto and the GTA. Every project is built to explain your services clearly,
+                work well on mobile and make contacting you straightforward.
               </p>
               <div className="studio-hero-actions">
                 <button className="studio-button-primary" onClick={() => setPage('start-project')}>
@@ -319,6 +322,9 @@ function HomePage({ setPage }: HomePageProps) {
                   {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer">{project.label} <ArrowUpRight size={15} /></a>}
                 </div>
                 <p className="studio-project-description">{project.description}</p>
+                <div className="studio-project-capabilities">
+                  {project.capabilities.map(capability => <span key={capability}>{capability}</span>)}
+                </div>
               </article>
             ))}
           </div>

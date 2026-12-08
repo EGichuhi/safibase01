@@ -321,7 +321,7 @@ video.hero-background {
 .studio-fit h2,
 .studio-contact h2 {
   font-weight: 500;
-  letter-spacing: -.065em;
+  letter-spacing: 0;
 }
 
 .studio-hero h1 {
@@ -593,7 +593,7 @@ video.hero-background {
   margin: 18px 0 8px;
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: -.025em;
+  letter-spacing: 0;
 }
 
 .studio-benefit p {
@@ -634,7 +634,7 @@ video.hero-background {
   color: var(--studio-ink);
   font-size: clamp(15px, 2vw, 23px);
   font-weight: 700;
-  letter-spacing: -.055em;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -757,7 +757,7 @@ video.hero-background {
   margin: 13px 0 16px;
   font-size: clamp(30px, 4vw, 48px);
   font-weight: 500;
-  letter-spacing: -.055em;
+  letter-spacing: 0;
   line-height: 1.06;
 }
 
@@ -840,7 +840,7 @@ video.hero-background {
   margin: 30px 0 12px;
   font-size: 19px;
   font-weight: 500;
-  letter-spacing: -.035em;
+  letter-spacing: 0;
 }
 
 .studio-process-step p {
@@ -925,7 +925,7 @@ video.hero-background {
   margin-top: 7px;
   font-size: 22px;
   font-weight: 500;
-  letter-spacing: -.04em;
+  letter-spacing: 0;
 }
 
 .studio-project-meta > a {
@@ -945,6 +945,22 @@ video.hero-background {
   color: var(--studio-muted);
   font-size: 12px;
   line-height: 1.75;
+}
+
+.studio-project-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.studio-project-capabilities span {
+  padding: 6px 9px;
+  color: var(--studio-muted);
+  background: var(--studio-alt);
+  border: 1px solid var(--studio-line);
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .studio-fit {
@@ -1022,7 +1038,7 @@ video.hero-background {
   margin-top: 15px;
   font-size: clamp(40px, 5.5vw, 66px);
   font-weight: 500;
-  letter-spacing: -.06em;
+  letter-spacing: 0;
   line-height: 1.03;
 }
 
@@ -1161,7 +1177,7 @@ video.hero-background {
   color: rgba(255, 255, 255, .08);
   font-size: clamp(260px, 40vw, 520px);
   font-weight: 700;
-  letter-spacing: -.12em;
+  letter-spacing: 0;
   line-height: 1;
   pointer-events: none;
 }
