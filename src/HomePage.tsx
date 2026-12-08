@@ -1,12 +1,14 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Check,
   Code2,
   Paintbrush,
   Wrench,
 } from 'lucide-react';
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 type HomePageProps = {
   setPage: (page: 'home' | 'work' | 'about' | 'contact' | 'start-project' | 'services') => void;
@@ -105,6 +107,24 @@ const process = [
   ['04', 'Review, launch and support', 'We test the site, help launch it and can support updates after it goes live.'],
 ];
 
+const heroSlides = [
+  {
+    image: '/hero_iage.png',
+    alt: 'SafiBase website design and development workspace',
+    eyebrow: 'Website design',
+  },
+  {
+    image: '/website1.png',
+    alt: 'Website design and development project preview',
+    eyebrow: 'Website development',
+  },
+  {
+    image: '/website2.png',
+    alt: 'Website redesign project preview',
+    eyebrow: 'Website redesign',
+  },
+];
+
 const faqs = [
   {
     question: 'How does the process work?',
@@ -129,6 +149,17 @@ const faqs = [
 ];
 
 function HomePage({ setPage }: HomePageProps) {
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+
+  useEffect(() => {
+    if (carouselPaused || heroSlides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const interval = window.setInterval(() => {
+      setHeroSlide(current => (current + 1) % heroSlides.length);
+    }, 5500);
+    return () => window.clearInterval(interval);
+  }, [carouselPaused]);
+
   useEffect(() => {
     const revealElements = Array.from(document.querySelectorAll<HTMLElement>('.studio-reveal'));
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -183,21 +214,50 @@ function HomePage({ setPage }: HomePageProps) {
               </div>
             </div>
           </div>
-          <div className="studio-hero-art studio-hero-reveal studio-hero-reveal-four">
-            <img
-              className="studio-hero-main-image"
-              src="/hero_iage.png"
-              alt="SafiBase website design and development workspace"
-              fetchPriority="high"
-            />
+          <div
+            className="studio-hero-art studio-hero-reveal studio-hero-reveal-four"
+            onMouseEnter={() => setCarouselPaused(true)}
+            onMouseLeave={() => setCarouselPaused(false)}
+            onFocus={() => setCarouselPaused(true)}
+            onBlur={() => setCarouselPaused(false)}
+          >
+            {heroSlides.map((slide, index) => (
+              <img
+                key={slide.image}
+                className={`studio-hero-main-image${index === heroSlide ? ' is-active' : ''}`}
+                src={slide.image}
+                alt={index === heroSlide ? slide.alt : ''}
+                fetchPriority={index === heroSlide ? 'high' : 'auto'}
+              />
+            ))}
             <div className="studio-hero-art-label">
               <span>Small-business websites</span>
               <span>Toronto · GTA</span>
             </div>
-            <div className="studio-hero-float">
-              <img src="/kariukisocial.webp" alt="" />
-              <div><span>Clear, useful, made for your customers.</span><small>Design · Development · Support</small></div>
-              <ArrowUpRight size={18} />
+            <div className="studio-hero-carousel-controls" aria-label="Hero slideshow controls">
+              <button
+                type="button"
+                aria-label="Previous website preview"
+                onClick={() => setHeroSlide(current => (current - 1 + heroSlides.length) % heroSlides.length)}
+              ><ChevronLeft size={16} /></button>
+              <div className="studio-hero-carousel-dots" role="tablist" aria-label="Choose website preview">
+                {heroSlides.map((slide, index) => (
+                  <button
+                    key={slide.image}
+                    type="button"
+                    role="tab"
+                    aria-label={`Show ${slide.eyebrow}`}
+                    aria-selected={index === heroSlide}
+                    className={index === heroSlide ? 'is-active' : ''}
+                    onClick={() => setHeroSlide(index)}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                aria-label="Next website preview"
+                onClick={() => setHeroSlide(current => (current + 1) % heroSlides.length)}
+              ><ChevronRight size={16} /></button>
             </div>
           </div>
         </div>
