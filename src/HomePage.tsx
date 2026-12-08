@@ -19,8 +19,8 @@ const services = [
     audience: 'For businesses starting from scratch.',
     description:
       'Build a professional online home that explains what you do, earns trust and gives customers a clear way to get in touch.',
-    image: '/service-web-design.svg',
-    imageAlt: 'Responsive website concept shown across desktop and mobile layouts',
+    image: '/website1.png',
+    imageAlt: 'Modern SafiBase website design shown on a laptop',
     icon: <Code2 size={20} />,
     deliverables: ['Custom design', 'Mobile-ready pages', 'Contact forms & basic SEO', 'Launch support'],
   },
@@ -30,8 +30,8 @@ const services = [
     audience: 'For businesses ready to improve an existing site.',
     description:
       'Make your current website easier to use, more effective on mobile and better at presenting your services.',
-    image: '/service-web-design.svg',
-    imageAlt: 'Responsive website design illustration for a small business',
+    image: '/website2.png',
+    imageAlt: 'Before and after comparison of a redesigned website',
     icon: <Paintbrush size={20} />,
     deliverables: ['Modern visual design', 'Clearer navigation', 'Stronger service pages', 'Usability improvements'],
   },
@@ -176,8 +176,8 @@ function HomePage({ setPage }: HomePageProps) {
           <div className="studio-hero-art studio-hero-reveal studio-hero-reveal-four">
             <img
               className="studio-hero-main-image"
-              src="/kaloga.webp"
-              alt="Published website project for Kaloga Drywall"
+              src="/hero_iage.png"
+              alt="SafiBase website design and development workspace"
               fetchPriority="high"
             />
             <div className="studio-hero-art-label">
