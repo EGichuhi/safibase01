@@ -80,7 +80,7 @@ const projects = [
     name: 'Eunice Gichuhi Portfolio',
     type: 'Published personal website',
     image: '/portme.png',
-    alt: 'Eunice Gichuhi portfolio website portrait',
+    alt: 'Generated cover preview of the Eunice Gichuhi portfolio website',
     description: 'A personal portfolio presenting professional experience, selected projects and a clear route for visitors to connect.',
     href: 'https://www.eunicegichuhi.site',
     label: 'Visit live site',
